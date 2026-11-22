@@ -6,6 +6,7 @@ import { capturePageCached, type Capture } from "@/lib/capture";
 import { extractPage, FetchPageError, parseHtml, type PageData } from "@/lib/extract";
 import { blockDomain, CATEGORY_TEXT, urlProblem } from "@/lib/guard";
 import { DIAGNOSE_LIMIT, formatRetry, takeDiagnoseSlot } from "@/lib/limits";
+import { logFromRequest } from "@/lib/bot-log";
 import { SYSTEM_PROMPT } from "@/lib/rubric";
 import { DOMAINS, INFO_MAX } from "@/lib/service-info";
 import { type Report, ReportSchema } from "@/lib/schema";
@@ -18,7 +19,7 @@ const RequestSchema = z.object({
   steps: z
     .array(z.object({ url: z.string().min(1), label: z.string().optional() }))
     .min(1)
-    .max(4),
+    .max(6), // 화면의 MAX_STEPS와 같게 맞춰요
   // 진단 전에 받는 서비스 정보 (메인에서 필수로 받아요)
   domain: z.enum(DOMAINS),
   audience: z.string().trim().min(1).max(INFO_MAX),
@@ -99,6 +100,31 @@ async function saveDiagnosis(args: {
       usage: args.usage,
     });
     if (error) throw error;
+
+    // 찾은 문제를 한 줄에 하나씩 따로 쌓아요 (diagnosis_issues). 실패해도 진단 저장은 그대로 둬요.
+    const issues = args.report.reasons
+      .filter((r) => r.step_index >= 1 && r.step_index <= args.steps.length)
+      .map((r) => ({
+        diagnosis_id: id,
+        user_id: args.userId,
+        service_url: args.steps[0]?.url ?? "",
+        domain: args.domain,
+        summary: args.report.verdict_headline,
+        step_index: r.step_index,
+        step_label: r.step_label,
+        step_url: args.steps[r.step_index - 1]?.url ?? null,
+        rank: r.rank,
+        principle: r.principles[0] ?? null,
+        confidence: r.confidence,
+        problem: r.problem,
+        hypothesis: r.hypothesis,
+        suggestion: r.suggestion,
+        effect: r.effect,
+      }));
+    if (issues.length) {
+      const { error: issueError } = await sb.from("diagnosis_issues").insert(issues);
+      if (issueError) console.error("[save] 문제 기록 저장 실패:", issueError.message);
+    }
     return id;
   } catch (e) {
     console.error("[save] 진단 저장 실패:", (e as Error).message);
@@ -158,8 +184,9 @@ export async function POST(req: Request) {
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
     const error = field === "steps" || field === undefined
-      ? "URL을 1~4개 입력해주세요."
+      ? "URL을 1~6개 입력해주세요."
       : "서비스 분야, 사용자, 목적을 모두 입력해주세요.";
+    await logFromRequest(req, "bad_request", `진단 요청 형식 오류: ${String(field ?? "본문")}`);
     return NextResponse.json({ error }, { status: 400 });
   }
   const { steps, domain, audience, goal } = parsed.data;
@@ -167,23 +194,28 @@ export async function POST(req: Request) {
 
   const user = await userFromRequest(req);
   if (!user) {
+    await logFromRequest(req, "no_auth", "계정 없이 진단 요청");
     return NextResponse.json({ error: "임시 계정을 확인하지 못했어요. 새로고침한 뒤 다시 시도해주세요." }, { status: 401 });
   }
 
   if (!MOCK && !process.env.ANTHROPIC_API_KEY && !process.env.ANTHROPIC_AUTH_TOKEN) {
     return NextResponse.json(
-      { error: "API 키가 없어요. .env.local 파일에 ANTHROPIC_API_KEY를 넣고 서버를 다시 켜주세요." },
+      { error: "API 키가 없어요. .env 파일에 ANTHROPIC_API_KEY를 넣고 서버를 다시 켜주세요." },
       { status: 500 },
     );
   }
 
   // 앱 링크·차단 목록·Safe Browsing 검사 (AI 판별은 진단 뒤에)
   const problem = await urlProblem(urls);
-  if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
+  if (problem) {
+    await logFromRequest(req, "blocked_url", `${urls[0]} → ${problem.error}`, user.id);
+    return NextResponse.json({ error: problem.error }, { status: problem.status });
+  }
 
   // 횟수 제한: 링크 검사를 통과한 진단만 1회로 세요 (계정당 24시간 5회).
   const slot = await takeDiagnoseSlot(user.id);
   if (!slot.ok) {
+    await logFromRequest(req, "rate_limit", `진단 ${DIAGNOSE_LIMIT}회 초과`, user.id);
     return NextResponse.json(
       { error: `24시간 동안 ${DIAGNOSE_LIMIT}회까지 진단할 수 있어요. ${formatRetry(slot.retryAt)}부터 다시 할 수 있어요.`, remaining: 0 },
       { status: 429 },
@@ -246,7 +278,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     if (e instanceof Anthropic.AuthenticationError) {
-      return NextResponse.json({ error: "API 키가 올바르지 않아요. .env.local의 ANTHROPIC_API_KEY를 확인해주세요." }, { status: 500 });
+      return NextResponse.json({ error: "API 키가 올바르지 않아요. .env의 ANTHROPIC_API_KEY를 확인해주세요." }, { status: 500 });
     }
     if (e instanceof Anthropic.RateLimitError) {
       return NextResponse.json({ error: "요청이 많아요. 잠시 후 다시 시도해주세요." }, { status: 429 });
@@ -261,6 +293,7 @@ export async function POST(req: Request) {
   // AI 판별: 불법·유해 사이트면 저장하지 않고 차단 목록에 올려요.
   if (report.site_category !== "normal") {
     await Promise.all(urls.map((u) => blockDomain(u, report.site_category, "AI 판별")));
+    await logFromRequest(req, "blocked_url", `${urls[0]} → AI 판별: ${report.site_category}`, user.id);
     return NextResponse.json(
       { error: `${CATEGORY_TEXT[report.site_category] ?? "유해"} 사이트로 판단돼서 진단하지 않았어요.` },
       { status: 403 },

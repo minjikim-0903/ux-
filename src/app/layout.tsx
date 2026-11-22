@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_KR, IBM_Plex_Mono } from "next/font/google";
+import { ViewTracker } from "@/components/view-tracker";
 import "./globals.css";
 
 const sans = IBM_Plex_Sans_KR({ variable: "--font-sans", weight: ["400", "500", "600", "700"], subsets: ["latin"] });
@@ -13,7 +14,11 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ko">
-      <body className={`${sans.variable} ${mono.variable}`}>{children}</body>
+      <body className={`${sans.variable} ${mono.variable}`}>
+        {children}
+        <footer className="site-footer">@made by minji</footer>
+        <ViewTracker />
+      </body>
     </html>
   );
 }

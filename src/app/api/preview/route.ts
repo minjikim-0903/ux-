@@ -1,3 +1,4 @@
+import { logFromRequest } from "@/lib/bot-log";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { capturePageCached } from "@/lib/capture";
@@ -23,10 +24,14 @@ function decodeEntities(s: string): string {
 
 export async function POST(req: Request) {
   const parsed = BodySchema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "링크를 입력해주세요." }, { status: 400 });
+  if (!parsed.success) {
+    await logFromRequest(req, "bad_request", "미리보기 요청 형식 오류");
+    return NextResponse.json({ error: "링크를 입력해주세요." }, { status: 400 });
+  }
   const { url } = parsed.data;
 
   if (previewLimited(ipOf(req))) {
+    await logFromRequest(req, "rate_limit", "미리보기 10분 한도 초과");
     return NextResponse.json({ error: "미리보기 요청이 너무 많아요. 잠시 후 다시 시도해주세요." }, { status: 429 });
   }
 

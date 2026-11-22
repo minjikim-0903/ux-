@@ -69,7 +69,7 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   });
   if (isPrivateIp(address)) {
     throw new FetchPageError(
-      "내부망이나 localhost 주소는 막혀 있어요. 로컬에서 테스트하려면 .env.local에 ALLOW_PRIVATE_URLS=true를 넣어주세요.",
+      "내부망이나 localhost 주소는 막혀 있어요. 로컬에서 테스트하려면 .env에 ALLOW_PRIVATE_URLS=true를 넣어주세요.",
     );
   }
   return u;

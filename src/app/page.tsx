@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AiMadePopup } from "@/components/ai-made-popup";
 import { LinkPreview } from "@/components/link-preview";
 import { ReportView, type Shot } from "@/components/report";
 import { EMPTY_INFO, missingInfo, type ServiceInfo, ServiceInfoFields } from "@/components/service-info-fields";
-import { ensureAccessToken } from "@/lib/supabase/browser";
+import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
+import { CaptchaError, ensureAccessToken } from "@/lib/supabase/browser";
 import type { Report } from "@/lib/schema";
 import { SAMPLE_REPORT } from "@/lib/sample";
 
@@ -13,7 +14,7 @@ type StepInput = { label: string; url: string };
 
 const EMPTY: StepInput = { label: "", url: "" };
 const FIRST_LABEL = "홈";
-const MAX_STEPS = 4;
+const MAX_STEPS = 6; // 서버 제한(api/diagnose RequestSchema)과 같게 맞춰요
 
 export default function Home() {
   const [started, setStarted] = useState(false);
@@ -30,6 +31,9 @@ export default function Home() {
   const [runId, setRunId] = useState(0);
   const [savedId, setSavedId] = useState<string | null>(null);
   const [remaining, setRemaining] = useState<number | null>(null); // 24시간 안에 남은 진단 횟수
+  // 봇 방지: 익명 계정을 처음 만들 때 함께 보내는 Turnstile 통과 증명
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const turnstile = useRef<TurnstileHandle>(null);
 
   const update = (i: number, key: keyof StepInput, value: string) =>
     setSteps((prev) => prev.map((s, j) => (j === i ? { ...s, [key]: value } : s)));
@@ -43,7 +47,7 @@ export default function Home() {
     setError(null);
     try {
       // 진단할 때만 익명 계정을 만들어요. 결과는 이 계정(이 브라우저)에서만 볼 수 있어요.
-      const token = await ensureAccessToken();
+      const token = await ensureAccessToken(captchaToken);
       const res = await fetch("/api/diagnose", {
         method: "POST",
         headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
@@ -64,6 +68,8 @@ export default function Home() {
       // 저장됐으면 주소를 /r/{id}로 바꿔서 새로고침해도 다시 볼 수 있게 해요.
       if (data.id) window.history.replaceState(null, "", `/r/${data.id}`);
     } catch (err) {
+      // 통과 증명은 한 번만 쓸 수 있어서, 봇 확인에 실패하면 새로 받아요.
+      if (err instanceof CaptchaError) turnstile.current?.reset();
       setError(err instanceof Error ? err.message : "진단에 실패했어요.");
     } finally {
       setLoading(false);
@@ -118,9 +124,25 @@ export default function Home() {
             </div>
             <ServiceInfoFields value={info} onChange={(v) => { setInfo(v); setHeroError(null); }} />
             {heroError && <p className="error" role="alert">{heroError}</p>}
+            <Turnstile ref={turnstile} onToken={setCaptchaToken} />
             <button type="submit" className="btn primary lg">진단 시작</button>
           </form>
         )}
+      </main>
+    );
+  }
+
+  // 첫 진단 중에는 진단 중 화면만 보여줘요. 끝나면 결과 화면으로 넘어가요.
+  if (loading && !report) {
+    const urls = steps.map((s) => s.url.trim()).filter(Boolean);
+    return (
+      <main className="hero" aria-busy="true">
+        <span className="pulse lg" aria-hidden="true" />
+        <h1 className="analyzing-title">페이지를 읽고<br />진단하고 있어요</h1>
+        <p className="hero-note">30초~1분 정도 걸려요. 이 화면을 닫지 말아주세요.</p>
+        <ul className="analyzing-urls">
+          {urls.map((u, i) => <li key={i}>{u}</li>)}
+        </ul>
       </main>
     );
   }
@@ -170,6 +192,7 @@ export default function Home() {
             </button>
           </div>
         ))}
+        <Turnstile ref={turnstile} onToken={setCaptchaToken} />
         <div className="actions">
           <button
             type="button"
