@@ -21,6 +21,8 @@ export function ViewTracker() {
   const path = usePathname();
   useEffect(() => {
     if (!path || path.startsWith("/admin")) return;
+    // 관리자로 로그인한 적 있는 브라우저(= 나)는 세지 않아요.
+    try { if (localStorage.getItem("skip-view-tracking") === "1") return; } catch { /* 넘어가요 */ }
     fetch("/api/view", {
       method: "POST",
       headers: { "content-type": "application/json" },

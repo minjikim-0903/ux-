@@ -21,6 +21,8 @@ export async function logBotEvent(e: {
   userAgent?: string | null;
   userId?: string | null;
 }): Promise<void> {
+  // 내 컴퓨터(npm run dev)에서 테스트한 건 기록하지 않아요. 배포된 사이트에서만 남겨요.
+  if (process.env.NODE_ENV !== "production") return;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !key) return;

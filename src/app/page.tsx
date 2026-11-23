@@ -81,7 +81,10 @@ export default function Home() {
     // 1) 링크를 넣고 진단하기 → 서비스 정보 입력으로
     if (heroStage === "link") {
       setHeroError(null);
-      return setHeroStage("info");
+      setHeroStage("info");
+      // 아래쪽 CTA에서 눌렀어도 서비스 정보 입력은 맨 위에서 보여요.
+      window.scrollTo({ top: 0 });
+      return;
     }
     // 2) 서비스 정보까지 채우면 진단 시작
     const missing = missingInfo(info);
@@ -93,41 +96,131 @@ export default function Home() {
     runDiagnosis(first);
   }
 
-  if (!started) {
+  // 링크 입력칸. 첫 화면과 맨 아래 CTA에서 같이 써요 (입력한 링크도 같이 바뀌어요).
+  const linkForm = (where: string) => (
+    <form className="hero-form" onSubmit={startFromHero}>
+      <input
+        type="url"
+        required
+        placeholder="https://my-service.com"
+        aria-label={`진단할 페이지 링크 (${where})`}
+        value={heroUrl}
+        onChange={(e) => setHeroUrl(e.target.value)}
+      />
+      <button type="submit" className="btn primary">진단하기</button>
+    </form>
+  );
+
+  if (!started && heroStage === "info") {
     return (
       <main className="hero">
         <h1>내 AI가 만들어준 UX,<br />괜찮을까?</h1>
-        {heroStage === "link" ? (
-          <>
-            <form className="hero-form" onSubmit={startFromHero}>
-              <input
-                type="url"
-                required
-                placeholder="https://my-service.com"
-                aria-label="진단할 페이지 링크"
-                value={heroUrl}
-                onChange={(e) => setHeroUrl(e.target.value)}
-              />
-              <button type="submit" className="btn primary">진단하기</button>
-            </form>
-            <p className="hero-note">웹페이지 링크만 진단할 수 있어요. 앱은 안 돼요.</p>
-            <button type="button" className="link-btn" onClick={() => setStarted(true)}>
-              예시 리포트 먼저 보기
-            </button>
-          </>
-        ) : (
-          <form className="hero-info" onSubmit={startFromHero}>
-            <LinkPreview url={heroUrl.trim()} />
-            <div className="hero-info-url">
-              <span>{heroUrl}</span>
-              <button type="button" className="link-btn" onClick={() => setHeroStage("link")}>링크 바꾸기</button>
-            </div>
-            <ServiceInfoFields value={info} onChange={(v) => { setInfo(v); setHeroError(null); }} />
-            {heroError && <p className="error" role="alert">{heroError}</p>}
-            <Turnstile ref={turnstile} onToken={setCaptchaToken} />
-            <button type="submit" className="btn primary lg">진단 시작</button>
-          </form>
-        )}
+        <form className="hero-info" onSubmit={startFromHero}>
+          <LinkPreview url={heroUrl.trim()} />
+          <div className="hero-info-url">
+            <span>{heroUrl}</span>
+            <button type="button" className="link-btn" onClick={() => setHeroStage("link")}>링크 바꾸기</button>
+          </div>
+          <ServiceInfoFields value={info} onChange={(v) => { setInfo(v); setHeroError(null); }} />
+          {heroError && <p className="error" role="alert">{heroError}</p>}
+          <Turnstile ref={turnstile} onToken={setCaptchaToken} />
+          <button type="submit" className="btn primary lg">진단 시작</button>
+        </form>
+      </main>
+    );
+  }
+
+  if (!started) {
+    return (
+      <main className="landing">
+        <section className="hero landing-hero">
+          <h1>내 AI가 만들어준 UXUI,<br />괜찮을까?</h1>
+          {linkForm("위")}
+          <p className="hero-note">웹페이지 링크만 진단할 수 있어요. 앱은 안 돼요.</p>
+          <button type="button" className="link-btn" onClick={() => setStarted(true)}>
+            예시 리포트 먼저 보기
+          </button>
+          <a href="#why" className="scroll-hint">어떤 서비스인가요? <span aria-hidden="true">↓</span></a>
+        </section>
+
+        <section id="why" className="land-sec">
+          <h2 className="land-title-xl">내가 기획한 서비스<br />빠르게 시장검증 가능한 시대</h2>
+          <p className="land-body">
+            코딩을 몰라도 내가 기획한 서비스를 빠르게 개발하고 시장검증이 가능해졌어요.
+            특히 디자이너와 기획자는 개발자가 없어도 아이디어만 있으면 자유롭게 시도해볼 수 있게 됐고,
+            개발자에게도 속도를 낼 수 있게 됐어요.
+          </p>
+        </section>
+
+        <section className="land-sec">
+          <p className="land-eyebrow">what</p>
+          <h2 className="land-title-xl">만들어봤어요.<br />AX디자인 기준 세우기</h2>
+        </section>
+
+        <section className="land-sec">
+          <p className="land-eyebrow">Why</p>
+          <h2 className="land-title-xl">디자인도 사용성도<br />결과물이 마음에 안들어서요</h2>
+          <p className="land-body land-body-narrow">
+            여러 스킬과 MCP, AI의 디자인 퀄리티가 점점 올라가는 것도 사실이지만,
+            아직은 사람의 정성적 심리를 파악해서 서비스에 맞는 사용성과 디자인을 만들어주는건 사람의 판단이 필요해요.
+          </p>
+        </section>
+
+        <section className="land-sec">
+          <p className="land-eyebrow">Expected Effect</p>
+          <h2 className="land-title-xl">정성적 데이터를 기반으로<br />내 서비스를 진단하고 개선</h2>
+        </section>
+
+        <section className="land-sec land-ruled">
+          <div className="land-head">
+            <p className="land-eyebrow small">Show</p>
+            <h2 className="land-title">어디를, 무엇을 개선해야할지<br />진단하고 해결책 제안</h2>
+          </div>
+          <ul className="land-grid">
+            <li><h3>너무 많은 선택지</h3><p>선택지가 너무 많거나, 무엇을 눌러야 할지 헷갈리지 않는지</p></li>
+            <li><h3>놓치는 법적 필수 사항</h3><p>법적검토가 필요한 부분과 꼭 명시해야하는데 놓친 부분</p></li>
+            <li><h3>플로우가 자연스러운지</h3><p>사용자가 목표에 도달하기까지 플로우가 자연스러운지 예측</p></li>
+            <li><h3>과잉 정보</h3><p>너무 많은 정보를 한 페이지에서 보여주면서 강조할 것을 놓치지 않는지</p></li>
+            <li><h3>추가되었으면 하는 정보</h3><p>기획 부분에서 빠져있는 정보 제안</p></li>
+            <li><h3>예상 이탈점</h3><p>어디에서 어떤 이유로 이탈할지 예측</p></li>
+          </ul>
+        </section>
+
+        <section className="land-sec land-ruled land-tight">
+          <p className="land-eyebrow small">How</p>
+          <h2 className="land-title">3단계로 내 서비스 사용성 진단</h2>
+          <ol className="land-flow">
+            <li className="land-step">
+              <span className="land-num">1</span>
+              <h3>링크 넣기</h3>
+              <p>회원가입 없이 AI로 만든 내 서비스 링크만 넣어요</p>
+            </li>
+            <li className="land-arrow" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/landing-arrow.svg" alt="" width={21} height={15} />
+            </li>
+            <li className="land-step">
+              <span className="land-num">2</span>
+              <h3>서비스 화면 진단</h3>
+              <p>실제 브라우저로 화면을 읽고, 지금 서비스에서 부족한 UX를 진단해줘요</p>
+            </li>
+            <li className="land-arrow" aria-hidden="true">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/landing-arrow.svg" alt="" width={21} height={15} />
+            </li>
+            <li className="land-step">
+              <span className="land-num">3</span>
+              <h3>문제와 고칠 방법 받기</h3>
+              <p>유저가 망설일 만한 곳 3개를 골라, 무엇이 문제이고 어떻게 고치면 좋을지 알려줘요.</p>
+            </li>
+          </ol>
+        </section>
+
+        <section className="land-sec land-ruled land-tight land-cta">
+          <h2 className="land-title">내 화면은 어떨까요?</h2>
+          <p className="land-lead">링크를 넣으면 1분 안에 진단해 드려요.</p>
+          {linkForm("아래")}
+        </section>
       </main>
     );
   }

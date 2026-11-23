@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { logFromRequest } from "@/lib/bot-log";
+import { isBotUserAgent, logFromRequest } from "@/lib/bot-log";
 import { supabaseAdmin } from "@/lib/supabase/server";
 
 // 조회수 기록. 페이지 경로와 브라우저마다 무작위로 만든 방문자 ID만 받아요 (IP·기기 정보는 저장하지 않아요).
@@ -10,6 +10,10 @@ const BodySchema = z.object({
 });
 
 export async function POST(req: Request) {
+  // 내 컴퓨터(npm run dev)에서 테스트한 방문과, 봇(Vercel 배포 확인 로봇 등)의 방문은 조회수에 세지 않아요.
+  if (process.env.NODE_ENV !== "production" || isBotUserAgent(req.headers.get("user-agent"))) {
+    return NextResponse.json({ ok: true });
+  }
   const parsed = BodySchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     await logFromRequest(req, "bad_request", "조회수 요청 형식 오류");
