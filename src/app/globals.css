@@ -307,7 +307,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 
 /* 랜딩 (메인 첫 화면 아래 설명) */
 .landing { display: flex; flex-direction: column; }
-.landing-hero { min-height: 100svh; position: relative; }
+.landing-hero { min-height: calc(100svh - 57px); position: relative; } /* 57px = 사이트 헤더 높이 */
 .scroll-hint {
   position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 2px;
@@ -468,3 +468,23 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
 .admin-tabs-spacer { flex: 1; }
 .wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
+
+/* 사이트 헤더: mory 로고 · 뉴스레터 | UX검증 */
+.site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
+.site-header-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.site-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
+.site-mark { fill: var(--accent); flex: none; }
+.site-mark rect:nth-child(1) { opacity: .45; }
+.site-mark rect:nth-child(2) { opacity: .7; }
+.site-nav { display: flex; align-items: center; font-size: 14px; }
+.site-nav-item { display: inline-flex; align-items: center; }
+.site-nav-sep { color: var(--line); margin: 0 6px; }
+.site-nav a { padding: 8px 6px; color: var(--muted); text-decoration: none; font-weight: 600; border-radius: 8px; }
+.site-nav a:hover { color: var(--ink); }
+.site-nav a.on { color: var(--ink); }
+.site-nav a:focus-visible, .site-logo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wl-meaning { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: -4px; }
+.wl-formula { font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--accent-ink); background: var(--accent-soft); padding: 3px 10px; border-radius: 999px; }
+.wl-meaning-line { font-size: 17px; font-weight: 600; color: var(--ink); text-wrap: balance; }
+/* 한국어는 단어 중간에서 줄이 바뀌지 않게 */
+.wl-wrap, .wl-head, .wl-cta { word-break: keep-all; overflow-wrap: break-word; }

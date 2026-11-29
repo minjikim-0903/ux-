@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Sans_KR, IBM_Plex_Mono } from "next/font/google";
+import { SiteHeader } from "@/components/site-header";
 import { ViewTracker } from "@/components/view-tracker";
 import { BRAND, BRAND_TAGLINE } from "@/lib/letter/brand";
 import "./globals.css";
@@ -17,6 +18,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ko">
       <body className={`${sans.variable} ${mono.variable}`}>
+        <SiteHeader />
         {children}
         <footer className="site-footer">@made by minji</footer>
         <ViewTracker />

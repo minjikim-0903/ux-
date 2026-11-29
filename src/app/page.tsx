@@ -4,7 +4,7 @@ import { formatIssueDate } from "@/lib/letter/dates";
 import { listPublished, type Post } from "@/lib/letter/repo";
 import { Cover } from "./letter/cover";
 import { SubscribeForm } from "./letter/subscribe-form";
-import { BRAND, BRAND_TAGLINE } from "@/lib/letter/brand";
+import { BRAND, BRAND_MEANING, BRAND_TAGLINE } from "@/lib/letter/brand";
 
 // 메인(/) = MORY 뉴스레터 카드 목록. UX 진단 서비스는 /ux. 9시에 발송된 글만 보여요.
 export const revalidate = 300;
@@ -28,7 +28,11 @@ export default async function LetterHome() {
       <header className="wl-head">
         <p className="label">매일 아침 9시</p>
         <h1>{BRAND}</h1>
-        <p className="wl-lede">5분 안에 읽고, 오늘 바로 해볼 수 있는 것 하나를 보내드려요.</p>
+        <div className="wl-meaning">
+          <p className="wl-formula">{BRAND_MEANING.formula}</p>
+          <p className="wl-meaning-line">{BRAND_MEANING.line}</p>
+        </div>
+        <p className="wl-lede">매일 아침 5분, 오늘 바로 쌓을 수 있는 것 하나를 보내드려요.</p>
         <SubscribeForm />
       </header>
 
