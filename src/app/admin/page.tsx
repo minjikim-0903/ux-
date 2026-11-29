@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
-import { LogoutButton } from "./logout-button";
 
 // 관리자 페이지. src/middleware.ts가 로그인 쿠키로 잠가요 (비밀번호 입력은 /admin/login).
 // 서버에서만 관리자 키로 읽어서 HTML로 보내요. 브라우저에는 키가 가지 않아요.
@@ -110,9 +108,7 @@ export default async function AdminPage() {
     <main className="wrap admin">
       <header className="admin-head">
         <div className="admin-head-row">
-          <h1>관리자</h1>
-          <Link href="/admin/wellness" className="link-btn">웰니스 레터 관리</Link>
-          <LogoutButton />
+          <h1>UX 진단</h1>
         </div>
         <p className="hint">한국 시간 기준 · 새로고침하면 최신 숫자로 바뀌어요</p>
       </header>

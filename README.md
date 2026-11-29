@@ -27,12 +27,12 @@ Supabase 대시보드에서 **Authentication → Sign In / Providers → Allow a
 
 API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"를 누르세요.
 
-## 웰니스 레터 (`/wellness`)
+## 자산쌓기 뉴스레터 (`/letter`)
 
-매일 아침 9시에 구독자에게 보내는 뉴스레터예요. 화면은 카드형 목록(`/wellness`)과 상세(`/wellness/[id]`), 관리는 `/admin/wellness`.
+매일 아침 9시에 보내는 자산쌓기 뉴스레터예요. 화면은 카드형 목록(`/letter`)과 상세(`/letter/[id]`), 관리는 `/admin/letter`(관리자 "뉴스레터" 탭). 브랜드 이름은 `src/lib/letter/brand.ts` 한 곳에서 바꿔요.
 
 ```txt
-[주제 입력]  수동: 어드민에서 주제·스토리(AI가 작성) 또는 원문 본문 / 자동: 매일 7시 AI가 웰니스 주제 선택
+[주제 입력]  수동: 참고 유튜브 영상(설명을 재료로) · 주제 · 내 인사이트 → AI가 작성, 또는 원문 본문 / 자동: 매일 7시 AI가 자산쌓기 주제 선택
    ↓
 [검수]       원문은 건너뜀. 반려 → 반려 분석·다시 쓰기, 최대 3회 → 그래도 안 되면 중단 + 슬랙
    ↓
@@ -43,8 +43,9 @@ API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"
 [발송]       9시, 그날 글(자동 + 수동 예약분)을 메일 한 통으로 → 발행됨, 결과를 슬랙으로
 ```
 
-- 공통 파이프라인: `src/lib/wellness/pipeline.ts` (수동·자동 같은 엔진)
-- 프롬프트는 `src/lib/wellness/prompts.ts`에서만 관리해요.
+- 공통 파이프라인: `src/lib/letter/pipeline.ts` (수동·자동 같은 엔진)
+- 프롬프트는 `src/lib/letter/prompts.ts`에서만 관리해요. 특정 종목 추천, 수익 보장 표현은 검수에서 반려돼요. 글과 메일 아래에 투자 권유가 아니라는 안내가 붙어요.
+- 참고 영상과 출처: 어드민에서 넣은 출처와 참고 영상은 글 아래 출처 목록에 붙고, AI는 그 안에서만 인용해요.
 - 구독은 수신 동의 체크 후 바로 돼요 (확인 메일 없음). 메일마다 해지 링크가 있어요.
 - 도중에 멈춘 작성·발송(시간 초과 등)은 크론마다 찾아서 정리하고 슬랙으로 알려요.
 - 메일 설정(`RESEND_API_KEY`, `NEWSLETTER_FROM`, `SITE_URL`)이 없으면 9시에 **웹에만 발행**하고 메일은 보내지 않아요.
@@ -56,11 +57,12 @@ API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"
 | 이름 | 용도 |
 | --- | --- |
 | `RESEND_API_KEY` | 메일 발송 ([Resend](https://resend.com)) |
-| `NEWSLETTER_FROM` | 보내는 사람. 예: `웰니스 레터 <letter@내도메인>` (Resend에서 인증한 도메인) |
+| `NEWSLETTER_FROM` | 보내는 사람. 예: `자산쌓기 레터 <letter@내도메인>` (Resend에서 인증한 도메인) |
 | `SITE_URL` | 메일 속 링크용 사이트 주소. 예: `https://내도메인` |
 | `SLACK_WEBHOOK_URL` | 슬랙 Incoming Webhook. 없으면 서버 로그에만 남겨요 |
 | `CRON_SECRET` | Vercel Cron 인증. 없으면 크론 주소가 열리지 않아요 |
-| `WELLNESS_MOCK` | `true`면 AI를 부르지 않고 테스트용 글을 써요 |
+| `YOUTUBE_API_KEY` | (선택) 유튜브 영상 정보 가져오기용 YouTube Data API 키. 없으면 영상 페이지에서 읽고, 막히면 설명을 직접 붙여넣어요 |
+| `LETTER_MOCK` | `true`면 AI를 부르지 않고 테스트용 글을 써요 |
 
 ## 알려진 한계
 
