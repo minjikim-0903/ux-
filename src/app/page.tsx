@@ -1,61 +1,81 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { formatIssueDate } from "@/lib/letter/dates";
-import { listPublished, type Post } from "@/lib/letter/repo";
+import { formatIssueDate, kstToday } from "@/lib/letter/dates";
+import { listPublished, publicStats, type Post, type PublicStats } from "@/lib/letter/repo";
+import { BakeryHero, type HeroPost } from "./letter/bakery-hero";
 import { Cover } from "./letter/cover";
-import { SubscribeForm } from "./letter/subscribe-form";
-import { BRAND, BRAND_MEANING, BRAND_TAGLINE } from "@/lib/letter/brand";
+import { BRAND, BRAND_TAGLINE } from "@/lib/letter/brand";
 
-// 메인(/) = MORY 뉴스레터 카드 목록. UX 진단 서비스는 /ux. 9시에 발송된 글만 보여요.
+// 메인(/) = 3D 베이커리 히어로(브랜드 소개 + 이메일로 쿠키레터 받기) → 지금까지 구운 쿠키. UX 진단 서비스는 /ux.
 export const revalidate = 300;
 export const metadata: Metadata = {
   title: BRAND,
   description: BRAND_TAGLINE,
 };
 
+/** 팝업에 보여줄 본문 앞부분: 소제목·목록을 빼고 문단 3개까지. */
+function excerpt(body: string | null): string[] {
+  return (body ?? "")
+    .split(/\n\s*\n/)
+    .map((b) => b.trim())
+    .filter((b) => b && !b.startsWith("#") && !b.startsWith("- "))
+    .slice(0, 3)
+    .map((b) => b.replace(/\*\*/g, ""));
+}
+
+function toHeroPost(p: Post, issueNo: number): HeroPost {
+  return {
+    id: p.id,
+    title: p.title ?? "",
+    date: p.publish_date ? formatIssueDate(p.publish_date) : "",
+    issue: `${issueNo}호`,
+    readTime: `${Math.max(1, Math.round((p.body?.length ?? 0) / 500))}분`,
+    paragraphs: excerpt(p.body),
+  };
+}
+
 export default async function LetterHome() {
   let posts: Post[] = [];
   let loadError = false;
+  let stats: PublicStats | null = null;
   try {
-    posts = await listPublished();
+    [posts, stats] = await Promise.all([listPublished(), publicStats(kstToday()).catch(() => null)]);
   } catch (e) {
     console.error("[letter]", (e as Error).message);
     loadError = true;
   }
+  // 가장 최근 글이 베이커리에서 건네는 "오늘의 쿠키"예요.
+  const hero = posts[0] ? toHeroPost(posts[0], posts.length) : null;
 
   return (
-    <main className="wl-wrap">
-      <header className="wl-head">
-        <p className="label">매일 아침 9시</p>
-        <h1>{BRAND}</h1>
-        <div className="wl-meaning">
-          <p className="wl-formula">{BRAND_MEANING.formula}</p>
-          <p className="wl-meaning-line">{BRAND_MEANING.line}</p>
-        </div>
-        <p className="wl-lede">매일 아침 5분, 오늘 바로 쌓을 수 있는 것 하나를 보내드려요.</p>
-        <SubscribeForm />
-      </header>
+    <>
+      <BakeryHero brand={BRAND} post={hero} stats={stats && { ...stats, published: posts.length }} />
 
-      {loadError ? (
-        <p className="wl-empty">글을 불러오지 못했어요. 잠시 후 다시 열어주세요.</p>
-      ) : posts.length === 0 ? (
-        <p className="wl-empty">첫 레터를 준비하고 있어요. 구독하면 나오는 날 아침에 받아볼 수 있어요.</p>
-      ) : (
-        <ul className="wl-grid">
-          {posts.map((p) => (
-            <li key={p.id}>
-              <Link href={`/letter/${p.id}`} className="wl-card">
-                <Cover cover={p.cover} />
-                <div className="wl-card-body">
-                  {p.publish_date && <p className="wl-date">{formatIssueDate(p.publish_date)}</p>}
-                  <h2>{p.title}</h2>
-                  {p.summary && <p className="wl-summary">{p.summary}</p>}
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+      <main className="wl-wrap">
+        {loadError ? (
+          <p className="wl-empty">글을 불러오지 못했어요. 잠시 후 다시 열어주세요.</p>
+        ) : posts.length === 0 ? (
+          <p className="wl-empty">첫 쿠키를 굽고 있어요. 쿠키레터를 받으면 갓 구운 첫 레터를 아침에 받아볼 수 있어요.</p>
+        ) : (
+          <>
+            <h2 className="wl-section-title">지금까지 구운 쿠키</h2>
+            <ul className="wl-grid">
+              {posts.map((p) => (
+                <li key={p.id}>
+                  <Link href={`/letter/${p.id}`} className="wl-card">
+                    <Cover cover={p.cover} />
+                    <div className="wl-card-body">
+                      {p.publish_date && <p className="wl-date">{formatIssueDate(p.publish_date)}</p>}
+                      <h3>{p.title}</h3>
+                      {p.summary && <p className="wl-summary">{p.summary}</p>}
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </main>
+    </>
   );
 }

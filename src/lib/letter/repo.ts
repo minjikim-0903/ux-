@@ -217,3 +217,21 @@ export async function unsubscribe(token: string): Promise<boolean> {
   if (error) fail("구독을 해지하지 못했어요", error);
   return (data ?? []).length > 0;
 }
+
+// ── 홈 베이커리 숫자 (공개) ─────────────────────────────────
+export type PublicStats = { visitorsToday: number; subscribers: number };
+
+/** 홈 상단 숫자: 오늘(한국 시간) 뉴스레터 화면 순방문자 수, 구독 중인 사람 수. 실패하면 null이라 숫자를 숨겨요. */
+export async function publicStats(today: string): Promise<PublicStats | null> {
+  const sb = supabaseAdmin();
+  const [subs, views] = await Promise.all([
+    sb.from("subscribers").select("id", { count: "exact", head: true }).eq("is_subscribed", true),
+    sb.from("letter_page_views").select("visitor_id").gte("created_at", `${today}T00:00:00+09:00`).limit(20000),
+  ]);
+  if (subs.error || views.error) {
+    console.error("[letter] stats", subs.error?.message ?? views.error?.message);
+    return null;
+  }
+  const visitors = new Set((views.data ?? []).map((v: { visitor_id: string }) => v.visitor_id));
+  return { visitorsToday: visitors.size, subscribers: subs.count ?? 0 };
+}

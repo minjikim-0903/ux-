@@ -389,7 +389,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .wl-card:hover { transform: translateY(-2px); border-color: var(--muted); }
 .wl-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .wl-card-body { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; }
-.wl-card h2 { font-size: 17px; }
+.wl-card h2, .wl-card h3 { font-size: 17px; }
 .wl-date { font-size: 12px; color: var(--muted); font-family: var(--code); }
 .wl-summary { font-size: 14px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -469,13 +469,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs-spacer { flex: 1; }
 .wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
 
-/* 사이트 헤더: mory 로고 · 뉴스레터 | UX검증 */
+/* 사이트 헤더: mough 로고 · 뉴스레터 | UX검증 */
 .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .site-header-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
 .site-mark { fill: var(--accent); flex: none; }
-.site-mark rect:nth-child(1) { opacity: .45; }
-.site-mark rect:nth-child(2) { opacity: .7; }
+.site-mark .chip { fill: var(--accent-ink); }
 .site-nav { display: flex; align-items: center; font-size: 14px; }
 .site-nav-item { display: inline-flex; align-items: center; }
 .site-nav-sep { color: var(--line); margin: 0 6px; }
@@ -488,3 +487,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .wl-meaning-line { font-size: 17px; font-weight: 600; color: var(--ink); text-wrap: balance; }
 /* 한국어는 단어 중간에서 줄이 바뀌지 않게 */
 .wl-wrap, .wl-head, .wl-cta { word-break: keep-all; overflow-wrap: break-word; }
+
+/* 미니홈피 BGM 플레이어 (오른쪽 아래) */
+.bgm { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; max-width: min(320px, calc(100vw - 32px)); padding: 6px 10px 6px 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.08); font-size: 13px; }
+.bgm.open { border-radius: 16px; }
+.bgm-play { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--ink); color: var(--bg); font-size: 11px; cursor: pointer; display: grid; place-items: center; }
+.bgm-title { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; background: none; border: 0; padding: 4px; color: var(--ink); cursor: pointer; text-align: left; }
+.bgm-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.bgm-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; flex: none; }
+.bgm-eq i { width: 3px; height: 4px; background: var(--accent); border-radius: 1px; }
+.bgm-eq.on i { animation: bgm-eq .9s ease-in-out infinite; }
+.bgm-eq.on i:nth-child(2) { animation-delay: .2s; }
+.bgm-eq.on i:nth-child(3) { animation-delay: .4s; }
+@keyframes bgm-eq { 0%, 100% { height: 3px; } 50% { height: 12px; } }
+@media (prefers-reduced-motion: reduce) { .bgm-eq.on i { animation: none; height: 8px; } }
+.bgm-more { flex-basis: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 6px 4px 2px 42px; }
+.bgm-vol { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; }
+.bgm-vol input { width: 110px; accent-color: var(--accent); }
+.bgm-play:focus-visible, .bgm-title:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wl-section-title { font-size: 16px; color: var(--muted); margin-bottom: -24px; }

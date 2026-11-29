@@ -27,9 +27,9 @@ Supabase 대시보드에서 **Authentication → Sign In / Providers → Allow a
 
 API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"를 누르세요.
 
-## MORY 뉴스레터 (`/letter`)
+## MOUGH 뉴스레터 (`/letter`)
 
-**MORY**(MORE + GROW)는 커리어 경험과 역량을 자산으로 쌓는 뉴스레터예요. 캐릭터는 모리, 성격은 Playful · Positive · Curious · Growth. 매일 아침 9시에 보내요. 화면은 카드형 목록(`/letter`)과 상세(`/letter/[id]`), 관리는 `/admin/letter`(관리자 "뉴스레터" 탭). 브랜드 이름은 `src/lib/letter/brand.ts` 한 곳에서 바꿔요.
+**MOUGH**(모프, MORE + DOUGH)는 경험과 역량을 반죽해 더 나은 나를 굽는 커리어 뉴스레터예요. 슬로건은 "Bake Your Better Self.", 톤은 Playful · Positive · Curious · Growth. 매일 아침 9시에 보내요. 화면은 카드형 목록(`/letter`)과 상세(`/letter/[id]`), 관리는 `/admin/letter`(관리자 "뉴스레터" 탭). 브랜드 이름은 `src/lib/letter/brand.ts` 한 곳에서 바꿔요.
 
 ```txt
 [주제 입력]  수동: 참고 유튜브 영상(설명을 재료로) · 주제 · 내 인사이트 → AI가 작성, 또는 원문 본문 / 자동: 매일 7시 AI가 커리어 자산 주제 선택
@@ -57,7 +57,7 @@ API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"
 | 이름 | 용도 |
 | --- | --- |
 | `RESEND_API_KEY` | 메일 발송 ([Resend](https://resend.com)) |
-| `NEWSLETTER_FROM` | 보내는 사람. 예: `MORY <letter@내도메인>` (Resend에서 인증한 도메인) |
+| `NEWSLETTER_FROM` | 보내는 사람. 예: `MOUGH <letter@내도메인>` (Resend에서 인증한 도메인) |
 | `SITE_URL` | 메일 속 링크용 사이트 주소. 예: `https://내도메인` |
 | `SLACK_WEBHOOK_URL` | 슬랙 Incoming Webhook. 없으면 서버 로그에만 남겨요 |
 | `CRON_SECRET` | Vercel Cron 인증. 없으면 크론 주소가 열리지 않아요 |

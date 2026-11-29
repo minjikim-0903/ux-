@@ -30,7 +30,7 @@ export function SubscribeForm() {
   }
 
   if (state === "done") {
-    return <p className="wl-sub-done" role="status">구독했어요. 매일 아침 9시에 {BRAND}를 보내드릴게요.</p>;
+    return <p className="wl-sub-done" role="status">구독했어요. 매일 아침 9시에 갓 구운 {BRAND}를 보내드릴게요.</p>;
   }
 
   return (
@@ -46,7 +46,7 @@ export function SubscribeForm() {
           onChange={(e) => setEmail(e.target.value)}
         />
         <button type="submit" className="btn primary" disabled={state === "sending"}>
-          {state === "sending" ? "신청 중…" : "구독하기"}
+          {state === "sending" ? "신청 중…" : "쿠키레터 받기"}
         </button>
       </div>
       <input
