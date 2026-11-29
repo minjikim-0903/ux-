@@ -459,7 +459,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .wl-video-head input { flex: 1; font-weight: 600; }
 .wl-video-card a { overflow-wrap: anywhere; }
 .wl-video-add { max-width: none; }
-.wl-disclaimer { margin-top: 8px; padding: 12px 14px; border-radius: 10px; background: var(--bg); color: var(--muted); font-size: 12px; line-height: 1.6; }
 
 /* 관리자 탭 */
 .admin-tabs { border-bottom: 1px solid var(--line); background: var(--surface); position: sticky; top: 0; z-index: 10; }
@@ -468,3 +467,4 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs a:hover { color: var(--ink); }
 .admin-tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
 .admin-tabs-spacer { flex: 1; }
+.wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }

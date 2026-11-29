@@ -40,17 +40,17 @@ export async function ask<S extends z.ZodType>(key: PromptKey, user: string, sch
 function mock(key: PromptKey, user: string): unknown {
   switch (key) {
     case "selectTopic":
-      return { topic: "월급날 자동이체 3개로 저축 시작하기", angle: "의지 대신 시스템으로 모으는 법" };
+      return { topic: "금요일 10분 업무 기록", angle: "이력서에 쓸 게 쌓이는 가장 작은 습관" };
     case "writeDraft":
     case "reviseDraft":
       return {
         body: [
-          "월급날 통장을 보면 든든한데, 일주일만 지나면 어디로 갔는지 모르겠어요.",
-          "## 의지보다 순서",
-          "쓰고 남은 돈을 모으면 남는 게 없어요. 월급이 들어오자마자 먼저 옮겨두는 순서를 만들면 돼요.",
+          "이력서를 열었는데, 지난 1년 동안 뭘 했는지 잘 떠오르지 않아요.",
+          "## 기억보다 기록",
+          "한 일은 금방 잊혀요. 금요일마다 10분만 적어두면 1년 뒤 쓸 거리가 쌓여 있어요.",
           "## 오늘 해볼 것",
-          "- 월급날 다음 날로 적금 자동이체 하나 만들기",
-          "- 안 쓰는 구독 하나 해지하기",
+          "- 이번 주에 한 일 3줄 적기",
+          "- 그중 하나에 숫자(시간, 사람 수, 결과) 붙여보기",
           `\n(테스트 본문: ${user.slice(0, 40)})`,
         ].join("\n\n"),
       };
@@ -58,9 +58,9 @@ function mock(key: PromptKey, user: string): unknown {
       return { pass: true, problems: [], fix: "" };
     case "finish":
       return {
-        title: "월급날, 먼저 옮겨두는 습관",
-        meta_description: "월급날 자동이체 하나로 의지 없이 저축을 시작하는 방법을 알려드려요.",
-        summary: "쓰고 남은 돈을 모으면 남는 게 없어요. 월급이 들어오자마자 먼저 옮겨두는 순서를 만들어봐요.",
+        title: "금요일 10분, 이력서가 쌓여요",
+        meta_description: "금요일 10분 업무 기록으로 커리어 자산을 쌓는 방법을 알려드려요.",
+        summary: "한 일은 금방 잊혀요. 금요일마다 10분만 적어두면 1년 뒤 이력서에 쓸 거리가 쌓여 있어요.",
         cover: { emoji: "🧱", from: "#f3ead9", to: "#dfe8f3" },
       };
   }

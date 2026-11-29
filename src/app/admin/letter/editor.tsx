@@ -145,7 +145,7 @@ export function Editor({ post }: { post: Post | null }) {
               <VideoPicker videos={videos} onChange={setVideos} />
               <label className="wl-field">
                 <span className="label">주제{videos.length ? " (선택 · 비우면 영상 제목)" : ""}</span>
-                <input value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="예: 월급날 자동이체 3개로 저축 시작하기" />
+                <input value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="예: 금요일 10분 업무 기록으로 이력서 쌓기" />
               </label>
               <label className="wl-field">
                 <span className="label">내 인사이트</span>
@@ -162,7 +162,7 @@ export function Editor({ post }: { post: Post | null }) {
               <label className="wl-field">
                 <span className="label">본문</span>
                 <textarea rows={16} value={body} maxLength={30000} onChange={(e) => setBody(e.target.value)}
-                  placeholder={"소제목은 ## 로, 목록은 - 로 시작해요.\n\n## 오늘 해볼 것\n- 월급날 다음 날로 적금 자동이체 하나 만들기"} />
+                  placeholder={"소제목은 ## 로, 목록은 - 로 시작해요.\n\n## 오늘 해볼 것\n- 이번 주에 한 일 3줄 적기"} />
               </label>
             </>
           )}
@@ -170,7 +170,7 @@ export function Editor({ post }: { post: Post | null }) {
           <label className="wl-field">
             <span className="label">출처 (선택 · 한 줄에 하나)</span>
             <textarea rows={3} value={sources} maxLength={5000} onChange={(e) => setSources(e.target.value)}
-              placeholder={"제목 | https://주소\n금융감독원 연금저축 안내 | https://..."} />
+              placeholder={"제목 | https://주소\n커리어 회고 템플릿 | https://..."} />
             <span className="wl-hint">글 아래 출처 목록으로 붙어요. {mode === "seed" ? "AI는 여기 있는 출처 안에서만 숫자나 연구를 인용해요." : "주소만 적으면 사이트 이름이 제목이 돼요."}</span>
           </label>
 

@@ -3,7 +3,7 @@ import { bodyToHtml, cleanSources, escapeHtml } from "./body";
 import { formatIssueDate } from "./dates";
 import type { Post, Subscriber } from "./repo";
 import { safeCover } from "./schema";
-import { BRAND, DISCLAIMER } from "./brand";
+import { BRAND, SIGNOFF } from "./brand";
 
 // 메일은 Resend(https://resend.com) API로 보내요. 패키지 없이 fetch만 써요.
 // 필요한 환경 변수: RESEND_API_KEY, NEWSLETTER_FROM("레터 이름 <letter@내도메인>"), SITE_URL
@@ -44,7 +44,8 @@ function postHtml(p: Post): string {
   <h1 style="font-size:22px;line-height:1.35;margin:14px 0 6px;color:#15181e;">${escapeHtml(p.title ?? "")}</h1>
   <p style="font-size:14px;line-height:1.6;margin:0;color:#3b424d;">${escapeHtml(p.summary ?? "")}</p>
 </div>
-<div style="padding:20px 4px 8px;">${bodyToHtml(p.body ?? "", S)}</div>
+<div style="padding:20px 4px 8px;">${bodyToHtml(p.body ?? "", S)}
+<p style="font-size:14px;line-height:1.7;margin:16px 0 0;color:#7a5200;font-weight:600;">${escapeHtml(SIGNOFF)}</p></div>
 ${sourcesHtml(p)}
 <p style="margin:0 0 32px;"><a href="${url}" style="font-size:14px;color:#7a5200;">웹에서 보기 →</a></p>`;
 }
@@ -59,7 +60,6 @@ export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; h
   <p style="font-size:12px;color:#5a6270;margin:0 0 12px;">${escapeHtml(BRAND)} · ${escapeHtml(date)}</p>
   ${posts.map(postHtml).join('<hr style="border:0;border-top:1px solid #e1e4e9;margin:8px 0 32px;">')}
   <p style="font-size:12px;line-height:1.6;color:#8a919c;margin:0;border-top:1px solid #e1e4e9;padding-top:16px;">
-    ${escapeHtml(DISCLAIMER)}<br><br>
     이 메일은 ${escapeHtml(BRAND)}를 구독한 ${escapeHtml(sub.email)}로 보냈어요.<br>
     더 받고 싶지 않으면 <a href="${unsubscribeUrl}" style="color:#5a6270;">구독 해지</a>를 눌러주세요.
   </p>

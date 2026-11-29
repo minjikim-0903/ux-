@@ -6,7 +6,7 @@ import { formatIssueDate } from "@/lib/letter/dates";
 import { getPublished } from "@/lib/letter/repo";
 import { Cover } from "../cover";
 import { SubscribeForm } from "../subscribe-form";
-import { BRAND, DISCLAIMER } from "@/lib/letter/brand";
+import { BRAND, SIGNOFF } from "@/lib/letter/brand";
 
 export const revalidate = 300;
 type Props = { params: Promise<{ id: string }> };
@@ -39,6 +39,7 @@ export default async function LetterIssue({ params }: Props) {
         {post.summary && <p className="wl-article-summary">{post.summary}</p>}
         {/* bodyToHtml은 모든 글자를 이스케이프한 뒤 정해진 태그만 만들어요 */}
         <div className="wl-body" dangerouslySetInnerHTML={{ __html: bodyToHtml(post.body ?? "") }} />
+        <p className="wl-signoff">{SIGNOFF}</p>
         {sources.length > 0 && (
           <section className="wl-sources">
             <h2 className="label">출처</h2>
@@ -49,7 +50,6 @@ export default async function LetterIssue({ params }: Props) {
             </ol>
           </section>
         )}
-        <p className="wl-disclaimer">{DISCLAIMER}</p>
       </article>
       <section className="wl-cta">
         <h2>내일 아침에도 받아보세요</h2>
