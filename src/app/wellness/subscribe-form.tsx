@@ -1,0 +1,67 @@
+"use client";
+
+import { useState } from "react";
+
+export function SubscribeForm() {
+  const [email, setEmail] = useState("");
+  const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState("");
+  const [state, setState] = useState<"idle" | "sending" | "done">("idle");
+  const [error, setError] = useState<string | null>(null);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!consent) { setError("메일 수신에 동의해야 구독할 수 있어요."); return; }
+    setState("sending");
+    setError(null);
+    try {
+      const res = await fetch("/api/wellness/subscribe", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, consent, website }),
+      });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "구독하지 못했어요.");
+      setState("done");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "구독하지 못했어요.");
+      setState("idle");
+    }
+  }
+
+  if (state === "done") {
+    return <p className="wl-sub-done" role="status">확인 메일을 보냈어요. 메일 속 ‘구독 확인하기’를 누르면 구독이 끝나요.</p>;
+  }
+
+  return (
+    <form className="wl-sub" onSubmit={submit}>
+      <div className="hero-form">
+        <input
+          type="email"
+          required
+          autoComplete="email"
+          placeholder="이메일 주소"
+          aria-label="이메일 주소"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        <button type="submit" className="btn primary" disabled={state === "sending"}>
+          {state === "sending" ? "신청 중…" : "구독하기"}
+        </button>
+      </div>
+      <input
+        className="wl-trap"
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        name="website"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+      />
+      <label className="wl-consent">
+        <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        매일 아침 웰니스 레터 메일 수신에 동의해요. 메일 아래 링크로 언제든 해지할 수 있어요.
+      </label>
+      {error && <p className="error" role="alert">{error}</p>}
+    </form>
+  );
+}

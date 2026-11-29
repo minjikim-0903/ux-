@@ -1,0 +1,7 @@
+{
+  "crons": [
+    { "path": "/api/cron/wellness-generate", "schedule": "0 22 * * *" },
+    { "path": "/api/cron/wellness-send", "schedule": "0 0 * * *" },
+    { "path": "/api/cron/wellness-check", "schedule": "0 2 * * *" }
+  ]
+}

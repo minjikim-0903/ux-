@@ -12,6 +12,14 @@ export async function adminToken(password: string): Promise<string> {
   return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/** API 요청이 로그인한 관리자에게서 왔는지. middleware는 /admin 화면만 잠그니까 /api/admin/*는 이걸로 확인해요. */
+export async function isAdminRequest(req: Request): Promise<boolean> {
+  const password = process.env.ADMIN_PASSWORD;
+  if (!password) return false;
+  const cookie = req.headers.get("cookie")?.split(/;\s*/).find((c) => c.startsWith(`${ADMIN_COOKIE}=`))?.slice(ADMIN_COOKIE.length + 1) ?? "";
+  return !!cookie && sameText(cookie, await adminToken(password));
+}
+
 /** 글자를 끝까지 다 비교해서, 응답 시간으로 값을 추측하지 못하게 해요. */
 export function sameText(a: string, b: string): boolean {
   let diff = a.length ^ b.length;

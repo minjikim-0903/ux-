@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { LogoutButton } from "./logout-button";
 
@@ -110,6 +111,7 @@ export default async function AdminPage() {
       <header className="admin-head">
         <div className="admin-head-row">
           <h1>관리자</h1>
+          <Link href="/admin/wellness" className="link-btn">웰니스 레터 관리</Link>
           <LogoutButton />
         </div>
         <p className="hint">한국 시간 기준 · 새로고침하면 최신 숫자로 바뀌어요</p>
