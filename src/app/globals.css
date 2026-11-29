@@ -469,7 +469,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs-spacer { flex: 1; }
 .wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
 
-/* 사이트 헤더: mough 로고 · 뉴스레터 | UX검증 */
+/* 사이트 헤더: Morph 로고 · 뉴스레터 | UX검증 */
 .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .site-header-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }

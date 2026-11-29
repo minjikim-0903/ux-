@@ -45,7 +45,7 @@ export function BakeryHero({ brand, post, stats }: { brand: string; post: HeroPo
     <section className="bh" ref={ref} aria-label={`${brand} 베이커리`}>
       <div className="copy" id="subscribe">
         <div className="eyebrow">매일 아침 9시</div>
-        <h1>Mough <span className="ko">모프</span></h1>
+        <h1>{brand} <span className="ko">모프</span></h1>
         <p className="formula">{BRAND_MEANING.formula}</p>
         <p className="line">{BRAND_MEANING.line}</p>
         <p>5분이면 다 먹는 커리어 쿠키 한 조각, 매일 아침 구워 보내드려요.</p>

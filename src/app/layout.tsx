@@ -9,7 +9,7 @@ import "./globals.css";
 const sans = IBM_Plex_Sans_KR({ variable: "--font-sans", weight: ["400", "500", "600", "700"], subsets: ["latin"] });
 const mono = IBM_Plex_Mono({ variable: "--font-mono", weight: ["400", "500"], subsets: ["latin"] });
 
-// 메인(/)은 MOUGH 뉴스레터예요. UX 검증 서비스(/ux, /r/[id])는 ux/layout.tsx에서 제목을 따로 정해요.
+// 메인(/)은 Morph 뉴스레터예요. UX 검증 서비스(/ux, /r/[id])는 ux/layout.tsx에서 제목을 따로 정해요.
 export const metadata: Metadata = {
   title: BRAND,
   description: BRAND_TAGLINE,

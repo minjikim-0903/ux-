@@ -1,4 +1,4 @@
-// MOUGH 베이커리 3D 장면 (홈 히어로).
+// Morph 베이커리 3D 장면 (홈 히어로).
 // 프로토타입(bakery-hero-v7.html)의 three.js 코드를 거의 그대로 옮긴 파일이에요. 장면을 고칠 때는 여기만 보면 돼요.
 // 사이트와 이어지는 부분만 바뀌었어요:
 //   - 오늘의 쿠키 = 실제 최신 글 (opts.post). 글이 없으면 "곧 나와요" 안내 후 구독으로 안내해요.
@@ -145,7 +145,7 @@ export function mountBakery(hero, opts) {
   mesh(box(0.08, DOOR_H, 0.26), frameM, DOOR_X0 + DOOR_W + 0.04, DOOR_H / 2, Z0 - 0.1);
   mesh(box(DOOR_W + 0.16, 0.08, 0.26), frameM, DOOR_X0 + DOOR_W / 2, DOOR_H + 0.04, Z0 - 0.1);
   mesh(box(DOOR_W, DOOR_H, 0.02), mat("#cfe9f5", { emissive: "#cfe9f5", emissiveIntensity: 0.4 }), DOOR_X0 + DOOR_W / 2, DOOR_H / 2, Z0 - 0.22);
-  const sign = textPlane(`${opts.brand} BAKERY`, 2.0, 0.42, { bg: "#3b2a20", fg: "#fff6ea", font: "bold 70px sans-serif" });
+  const sign = textPlane(`${opts.brand.toUpperCase()} BAKERY`, 2.0, 0.42, { bg: "#3b2a20", fg: "#fff6ea", font: "bold 70px sans-serif" });
   sign.position.set(2.0, 1.85, Z0 + 0.05); scene.add(sign);
   const menu = textPlane("MENU", 0.9, 0.6, { bg: "#2f3a2e", fg: "#eaf0e4", font: "bold 90px sans-serif" });
   menu.position.set(3.95, 1.9, Z0 + 0.05); scene.add(menu);

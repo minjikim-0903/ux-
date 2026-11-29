@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BRAND } from "@/lib/letter/brand";
 
-// 사이트 공통 헤더: Mouf 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
+// 사이트 공통 헤더: Morph 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
 const NAV = [
   { href: "/", label: "뉴스레터", badge: undefined as string | undefined, match: (p: string) => p === "/" || p.startsWith("/letter") },
   { href: "/ux", label: "UX검증", badge: "beta", match: (p: string) => p.startsWith("/ux") || p.startsWith("/r/") },
@@ -28,9 +29,9 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-logo" aria-label="Mouf 홈">
+        <Link href="/" className="site-logo" aria-label={`${BRAND} 홈`}>
           <Mark />
-          <span>Mouf</span>
+          <span>{BRAND}</span>
         </Link>
         <nav className="site-nav" aria-label="서비스">
           {NAV.map((n, i) => (
