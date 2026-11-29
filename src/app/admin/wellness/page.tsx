@@ -134,7 +134,8 @@ export default async function WellnessAdmin() {
                     <td>{p.source === "auto" ? "자동" : p.input_mode === "raw" ? "수동·원문" : "수동"}</td>
                     <td><Link href={`/admin/wellness/${p.id}`}>{p.title || p.topic || "(제목 없음)"}</Link></td>
                     <td><span className={`wl-badge ${p.status}`}>{STATUS_TEXT[p.status]}</span></td>
-                    <td>{p.status === "published" || p.send_status !== "pending" ? `${SEND_TEXT[p.send_status]}${p.sent_count != null ? ` · ${p.sent_count}명` : ""}` : "—"}</td>
+                    <td>{p.status === "published" && p.send_status === "pending" ? "웹에만 발행"
+                      : p.status === "published" || p.send_status !== "pending" ? `${SEND_TEXT[p.send_status]}${p.sent_count != null ? ` · ${p.sent_count}명` : ""}` : "—"}</td>
                   </tr>
                 ))}
               </tbody>

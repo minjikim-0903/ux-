@@ -183,41 +183,23 @@ export async function activeSubscribers(): Promise<Subscriber[]> {
 }
 
 /**
- * 구독 신청. 바로 구독되지 않고, 확인 메일에서 버튼을 눌러야 구독돼요 (이중 확인).
- * 남의 주소를 넣어도 그 사람이 누르지 않으면 레터가 가지 않아요.
- * 확인 메일을 보내야 하면 token을, 이미 구독 중이면 null을 돌려줘요.
+ * 구독 신청. 수신 동의를 받고 바로 구독돼요 (확인 메일 없음).
+ * 이미 구독 중이면 그대로 두고, 해지했던 사람이면 다시 켜요. 구독일은 이번에 동의한 시각이에요.
  */
-export async function requestSubscription(email: string): Promise<{ token: string } | null> {
+export async function subscribe(email: string): Promise<void> {
   const sb = supabaseAdmin();
-  const { data: existing, error } = await sb.from("subscribers")
-    .select("is_subscribed").eq("email", email).maybeSingle();
+  const { data: existing, error } = await sb.from("subscribers").select("is_subscribed").eq("email", email).maybeSingle();
   if (error) fail("구독하지 못했어요", error);
-  if (existing?.is_subscribed) return null;
-  // 확인 토큰은 신청할 때마다 새로 만들어요. 예전 메일 속 링크로는 확인되지 않게요.
-  const token = crypto.randomUUID();
+  if (existing?.is_subscribed) return;
   if (existing) {
-    const { error: e2 } = await sb.from("subscribers").update({ requested_at: now(), confirm_token: token }).eq("email", email);
+    const { error: e2 } = await sb.from("subscribers")
+      .update({ is_subscribed: true, subscribed_at: now(), requested_at: now(), unsubscribed_at: null }).eq("email", email);
     if (e2) fail("구독하지 못했어요", e2);
-    return { token };
+    return;
   }
-  const { error: e3 } = await sb.from("subscribers").insert({ email, confirm_token: token });
-  if (e3?.code === "23505") return requestSubscription(email); // 같은 주소가 동시에 들어온 경우
+  const { error: e3 } = await sb.from("subscribers").insert({ email, is_subscribed: true, subscribed_at: now() });
+  if (e3?.code === "23505") return; // 같은 주소가 동시에 들어온 경우: 이미 구독됨
   if (e3) fail("구독하지 못했어요", e3);
-  return { token };
-}
-
-/** 확인 메일의 버튼. 구독을 켜고 구독일(수신 동의 시각)을 남겨요. 확인 토큰은 한 번 쓰면 지워요. */
-export async function confirmSubscription(token: string): Promise<boolean> {
-  const { data, error } = await supabaseAdmin().from("subscribers")
-    .update({ is_subscribed: true, subscribed_at: now(), unsubscribed_at: null, confirm_token: null })
-    .eq("confirm_token", token).select("id");
-  if (error) fail("구독을 확인하지 못했어요", error);
-  return (data ?? []).length > 0;
-}
-
-export async function findByConfirmToken(token: string): Promise<{ email: string } | null> {
-  const { data } = await supabaseAdmin().from("subscribers").select("email").eq("confirm_token", token).maybeSingle();
-  return data;
 }
 
 export async function findByToken(token: string): Promise<{ email: string; is_subscribed: boolean } | null> {

@@ -29,7 +29,7 @@ export function SubscribeForm() {
   }
 
   if (state === "done") {
-    return <p className="wl-sub-done" role="status">확인 메일을 보냈어요. 메일 속 ‘구독 확인하기’를 누르면 구독이 끝나요.</p>;
+    return <p className="wl-sub-done" role="status">구독했어요. 매일 아침 9시에 웰니스 레터를 보내드릴게요.</p>;
   }
 
   return (

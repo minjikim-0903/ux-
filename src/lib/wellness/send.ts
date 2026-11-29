@@ -16,12 +16,6 @@ export async function sendToday(): Promise<{ posts: number; sent: number; failed
   // 도중에 멈춘 작성·발송이 있으면 정리하고 알려요.
   await releaseStuck();
 
-  const configProblem = emailConfigProblem();
-  if (configProblem) {
-    await notifySlack(`❌ [웰니스] ${day} 발송 못 함 — 메일 설정 문제\n${configProblem}`);
-    return { posts: 0, sent: 0, failed: 0 };
-  }
-
   const posts = await claimDueForSending(today);
   if (!posts.length) {
     await notifySlack(`⚠️ [웰니스] ${day} 보낼 글이 없어요. 자동 글 생성이 실패했는지 확인해주세요.`);
@@ -29,6 +23,15 @@ export async function sendToday(): Promise<{ posts: number; sent: number; failed
   }
 
   const titles = posts.map((p) => `「${p.title}」(${p.source === "auto" ? "자동" : "수동"})`).join(", ");
+
+  // 메일 설정이 아직 없으면 웹에만 발행해요 (구독 기능을 켜기 전 단계). 발송 상태는 '대기'로 두고 메일은 보내지 않아요.
+  const configProblem = emailConfigProblem();
+  if (configProblem) {
+    await Promise.all(posts.map((p) => updatePost(p.id, { status: "published", send_status: "pending", sent_count: null })));
+    await notifySlack(`✅ [웰니스] ${day} 웹에 발행했어요 (메일은 안 보냄 — ${configProblem})\n${titles}`);
+    return { posts: posts.length, sent: 0, failed: 0 };
+  }
+
   let sent = 0, failed = 0, errors: string[] = [];
   let subsCount = 0;
   try {
