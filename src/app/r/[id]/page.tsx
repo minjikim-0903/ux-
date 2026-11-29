@@ -73,14 +73,14 @@ export default function SavedReport() {
 
   return (
     <main className="wrap">
-      <Link href="/" className="link-btn back">← 새로 진단하기</Link>
+      <Link href="/ux" className="link-btn back">← 새로 진단하기</Link>
 
       {state.kind === "loading" && <div className="loading"><span className="pulse" />진단 기록을 불러오고 있어요.</div>}
 
       {state.kind === "missing" && (
         <div className="r-empty">
           <p>{state.message}</p>
-          <Link href="/" className="btn primary">새로 진단하기</Link>
+          <Link href="/ux" className="btn primary">새로 진단하기</Link>
         </div>
       )}
 

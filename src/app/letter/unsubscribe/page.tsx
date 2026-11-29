@@ -33,7 +33,7 @@ export default async function Unsubscribe({ searchParams }: Props) {
           />
         </>
       )}
-      <Link href="/letter" className="link-btn">{BRAND}로 가기</Link>
+      <Link href="/" className="link-btn">{BRAND}로 가기</Link>
     </main>
   );
 }

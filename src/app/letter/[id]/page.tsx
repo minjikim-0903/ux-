@@ -31,7 +31,7 @@ export default async function LetterIssue({ params }: Props) {
 
   return (
     <main className="wl-wrap narrow">
-      <Link href="/letter" className="link-btn back">← 모든 레터</Link>
+      <Link href="/" className="link-btn back">← 모든 레터</Link>
       <article className="wl-article">
         <Cover cover={post.cover} large />
         {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}

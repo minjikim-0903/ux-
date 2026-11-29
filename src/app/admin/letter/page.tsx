@@ -51,7 +51,7 @@ export default async function LetterAdmin() {
     <main className="wrap admin">
       <div className="wl-admin-top">
         <span />
-        <Link href="/letter" className="link-btn">공개 페이지 보기 ↗</Link>
+        <Link href="/" className="link-btn">공개 페이지 보기 ↗</Link>
       </div>
       <div className="wl-admin-head">
         <div>
