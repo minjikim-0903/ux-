@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-// 사이트 공통 헤더: mough 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
+// 사이트 공통 헤더: Mouf 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
 const NAV = [
-  { href: "/", label: "뉴스레터", match: (p: string) => p === "/" || p.startsWith("/letter") },
-  { href: "/ux", label: "UX검증", match: (p: string) => p.startsWith("/ux") || p.startsWith("/r/") },
+  { href: "/", label: "뉴스레터", badge: undefined as string | undefined, match: (p: string) => p === "/" || p.startsWith("/letter") },
+  { href: "/ux", label: "UX검증", badge: "beta", match: (p: string) => p.startsWith("/ux") || p.startsWith("/r/") },
 ];
 
 /** 쿠키 마크 (임시 로고). 매일 아침 구워 보내는 커리어 쿠키 한 조각이라는 뜻이에요. 로고 파일이 생기면 이 부분만 바꿔요. */
@@ -28,9 +28,9 @@ export function SiteHeader() {
   return (
     <header className="site-header">
       <div className="site-header-inner">
-        <Link href="/" className="site-logo" aria-label="mough 홈">
+        <Link href="/" className="site-logo" aria-label="Mouf 홈">
           <Mark />
-          <span>mough</span>
+          <span>Mouf</span>
         </Link>
         <nav className="site-nav" aria-label="서비스">
           {NAV.map((n, i) => (
@@ -38,6 +38,7 @@ export function SiteHeader() {
               {i > 0 && <span className="site-nav-sep" aria-hidden="true">|</span>}
               <Link href={n.href} className={n.match(path) ? "on" : undefined} aria-current={n.match(path) ? "page" : undefined}>
                 {n.label}
+                {n.badge && <span className="site-badge">{n.badge}</span>}
               </Link>
             </span>
           ))}

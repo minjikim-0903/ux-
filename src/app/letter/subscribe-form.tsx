@@ -60,8 +60,14 @@ export function SubscribeForm() {
       />
       <label className="wl-consent">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
-        매일 아침 {BRAND} 메일 수신에 동의해요. 메일 아래 링크로 언제든 해지할 수 있어요.
+        개인정보(이메일) 수집·이용과 매일 아침 {BRAND} 메일 수신에 동의해요. 메일 아래 링크로 언제든 해지할 수 있어요.
       </label>
+      <dl className="wl-privacy" aria-label="개인정보 수집·이용 안내">
+        <div><dt>수집 항목</dt><dd>이메일 주소</dd></div>
+        <div><dt>이용 목적</dt><dd>{BRAND} 뉴스레터 발송</dd></div>
+        <div><dt>보관 기간</dt><dd>구독을 해지할 때까지. 해지하면 더는 메일을 보내지 않아요.</dd></div>
+        <div><dt>동의 거부</dt><dd>동의하지 않을 수 있어요. 다만 뉴스레터를 받을 수 없어요.</dd></div>
+      </dl>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   );

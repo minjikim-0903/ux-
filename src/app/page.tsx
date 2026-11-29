@@ -51,12 +51,11 @@ export default async function LetterHome() {
     <>
       <BakeryHero brand={BRAND} post={hero} stats={stats && { ...stats, published: posts.length }} />
 
+      {(loadError || posts.length > 0) && (
       <main className="wl-wrap">
         {loadError ? (
           <p className="wl-empty">글을 불러오지 못했어요. 잠시 후 다시 열어주세요.</p>
-        ) : posts.length === 0 ? (
-          <p className="wl-empty">첫 쿠키를 굽고 있어요. 쿠키레터를 받으면 갓 구운 첫 레터를 아침에 받아볼 수 있어요.</p>
-        ) : (
+        ) : posts.length === 0 ? null : (
           <>
             <h2 className="wl-section-title">지금까지 구운 쿠키</h2>
             <ul className="wl-grid">
@@ -76,6 +75,7 @@ export default async function LetterHome() {
           </>
         )}
       </main>
+      )}
     </>
   );
 }

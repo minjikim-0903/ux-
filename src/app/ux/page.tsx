@@ -9,6 +9,7 @@ import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
 import { CaptchaError, ensureAccessToken } from "@/lib/supabase/browser";
 import type { Report } from "@/lib/schema";
 import { SAMPLE_REPORT } from "@/lib/sample";
+import { DIAGNOSE_CLOSED_TEXT, DIAGNOSE_OPEN } from "@/lib/ux-status";
 
 type StepInput = { label: string; url: string };
 
@@ -39,6 +40,7 @@ export default function Home() {
     setSteps((prev) => prev.map((s, j) => (j === i ? { ...s, [key]: value } : s)));
 
   async function runDiagnosis(input: StepInput[]) {
+    if (!DIAGNOSE_OPEN) return setError(`진단하기는 ${DIAGNOSE_CLOSED_TEXT}.`);
     const filled = input.filter((s) => s.url.trim());
     if (!filled.length) return setError("진단할 링크를 하나 이상 입력해주세요.");
     const missing = missingInfo(info);
@@ -102,12 +104,13 @@ export default function Home() {
       <input
         type="url"
         required
+        disabled={!DIAGNOSE_OPEN}
         placeholder="https://my-service.com"
         aria-label={`진단할 페이지 링크 (${where})`}
         value={heroUrl}
         onChange={(e) => setHeroUrl(e.target.value)}
       />
-      <button type="submit" className="btn primary">진단하기</button>
+      <button type="submit" className="btn primary" disabled={!DIAGNOSE_OPEN}>{DIAGNOSE_OPEN ? "진단하기" : DIAGNOSE_CLOSED_TEXT}</button>
     </form>
   );
 
@@ -136,7 +139,7 @@ export default function Home() {
         <section className="hero landing-hero">
           <h1>내 AI가 만들어준 UXUI,<br />괜찮을까?</h1>
           {linkForm("위")}
-          <p className="hero-note">웹페이지 링크만 진단할 수 있어요. 앱은 안 돼요.</p>
+          <p className="hero-note">{DIAGNOSE_OPEN ? "웹페이지 링크만 진단할 수 있어요. 앱은 안 돼요." : "진단하기는 준비 중이에요. 예시 리포트는 지금 볼 수 있어요."}</p>
           <button type="button" className="link-btn" onClick={() => setStarted(true)}>
             예시 리포트 먼저 보기
           </button>
@@ -269,6 +272,7 @@ export default function Home() {
             <input
               className="url"
               type="url"
+              disabled={!DIAGNOSE_OPEN}
               placeholder="https://example.com/pricing"
               aria-label={`${i + 1}단계 URL`}
               value={s.url}
@@ -297,8 +301,8 @@ export default function Home() {
           </button>
           <div className="submit-wrap">
             {remaining !== null && <span className="remaining">남은 진단 {remaining}회 · 24시간 기준</span>}
-            <button type="submit" className="btn primary" disabled={loading || remaining === 0}>
-              {loading ? "진단 중…" : "진단하기"}
+            <button type="submit" className="btn primary" disabled={!DIAGNOSE_OPEN || loading || remaining === 0}>
+              {!DIAGNOSE_OPEN ? DIAGNOSE_CLOSED_TEXT : loading ? "진단 중…" : "진단하기"}
             </button>
           </div>
         </div>

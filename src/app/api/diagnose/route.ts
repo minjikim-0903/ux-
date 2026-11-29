@@ -7,6 +7,7 @@ import { extractPage, FetchPageError, parseHtml, type PageData } from "@/lib/ext
 import { blockDomain, CATEGORY_TEXT, urlProblem } from "@/lib/guard";
 import { DIAGNOSE_LIMIT, formatRetry, takeDiagnoseSlot } from "@/lib/limits";
 import { logFromRequest } from "@/lib/bot-log";
+import { DIAGNOSE_CLOSED_TEXT, DIAGNOSE_OPEN } from "@/lib/ux-status";
 import { SYSTEM_PROMPT } from "@/lib/rubric";
 import { DOMAINS, INFO_MAX } from "@/lib/service-info";
 import { type Report, ReportSchema } from "@/lib/schema";
@@ -180,6 +181,8 @@ async function readStep(url: string): Promise<StepResult> {
 }
 
 export async function POST(req: Request) {
+  // 진단을 닫아둔 동안은 API로 직접 불러도 AI를 돌리지 않아요.
+  if (!DIAGNOSE_OPEN) return NextResponse.json({ error: `진단하기는 ${DIAGNOSE_CLOSED_TEXT}.` }, { status: 503 });
   const parsed = RequestSchema.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];

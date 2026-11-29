@@ -107,7 +107,7 @@
 @keyframes bh-crunch { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.4) rotate(-8deg); } 30% { opacity: 1; transform: translate(-50%, -18px) scale(1.15) rotate(-8deg); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1) rotate(-8deg); } }
 
 @media (max-width: 760px) {
-  .bh { height: auto; min-height: calc(100svh - 57px); padding: 24px 20px 480px; }
+  .bh { height: auto; min-height: calc(100svh - 57px); padding: 24px 20px 540px; }
   .bh .copy { position: relative; left: auto; top: auto; width: auto; }
   .bh .copy h1 { font-size: 34px; }
   .bh .hud { top: auto; bottom: 20px; right: 20px; left: 20px; flex-wrap: wrap; }
@@ -119,3 +119,4 @@
 @media (prefers-reduced-motion: reduce) {
   .bh .cookie-wrap, .bh .chip.cookie-chip.show { animation: none; }
 }
+.bh .copy h1 .ko { font-size: .62em; font-weight: 700; color: #8a7262; margin-left: 4px; }

@@ -57,7 +57,7 @@ export function mountBakery(hero, opts) {
     if (a <= 1.2 && copy) {
       const copyBottom = copy.offsetTop + copy.offsetHeight;
       const hudTop = hud && hud.offsetTop > copyBottom ? hud.offsetTop : h;
-      dy = -((copyBottom + hudTop) / 2 - h / 2);
+      dy = -((copyBottom + hudTop) / 2 - h / 2) - 24; // 말풍선이 소개 글에 닿지 않게 조금 더 아래로
     }
     camera.setViewOffset(w, h, a > 1.2 ? (w > 1100 ? -w * 0.075 : -w * 0.17) : 0, dy, w, h);
     camera.updateProjectionMatrix();
