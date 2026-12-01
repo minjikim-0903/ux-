@@ -19,12 +19,14 @@ export function emailConfigProblem(): string | null {
   return null;
 }
 
+// 메일은 class를 못 써서 스타일을 직접 붙여요. 값은 docs/DESIGN-SYSTEM.md 기준이에요.
+const FONT = `Pretendard,-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif`;
 const S = {
-  h2: "font-size:22px;margin:32px 0 10px;color:#3b2a20;",
-  h3: "font-size:18px;margin:28px 0 8px;color:#15181e;",
-  p: "font-size:15px;line-height:1.75;margin:0 0 14px;color:#2b3038;",
+  h2: "font-size:24px;line-height:1.52;font-weight:700;margin:36px 0 8px;color:#3b2a20;",
+  h3: "font-size:18px;line-height:1.4;font-weight:700;margin:28px 0 10px;color:#15181e;",
+  p: "font-size:15px;line-height:1.6;margin:0 0 14px;color:#15181e;",
   ul: "margin:0 0 14px;padding-left:20px;",
-  li: "font-size:15px;line-height:1.75;margin:0 0 6px;color:#2b3038;",
+  li: "font-size:15px;line-height:1.6;margin:0 0 6px;color:#15181e;",
   video: "width:100%;max-width:560px;height:auto;border-radius:12px;display:block;margin:0 0 6px;",
 };
 
@@ -36,20 +38,27 @@ function sourcesHtml(p: Post): string {
     `<li style="font-size:13px;line-height:1.6;margin:0 0 4px;"><a href="${escapeHtml(s.url)}" style="color:#5a6270;">${escapeHtml(s.title)}</a></li>`).join("")}</ol></div>`;
 }
 
+function keyPointsHtml(p: Post): string {
+  const kp = (p.key_points ?? []).slice(0, 3);
+  if (!kp.length) return "";
+  return `<div style="background:#fffbf3;border-top:2px solid #d9940c;border-bottom:1px solid #d9940c;padding:16px 18px;margin:0 0 24px;">
+  <p style="margin:0 0 10px;font-size:15px;font-weight:700;color:#7a5200;">3줄 요약</p>
+  ${kp.map((k, i) => `<p style="margin:0 0 8px;font-size:15px;line-height:1.6;color:#15181e;"><span style="display:inline-block;width:20px;height:20px;line-height:20px;border-radius:10px;background:#7a5200;color:#ffffff;font-size:12px;font-weight:700;text-align:center;margin-right:8px;">${i + 1}</span>${escapeHtml(k)}</p>`).join("")}
+</div>`;
+}
+
 function postHtml(p: Post): string {
   const c = safeCover(p.cover);
   // from=mail: 메일로 들어온 사람(이미 구독자)에게는 구독 팝업을 띄우지 않아요.
   const url = `${siteUrl()}/letter/${p.id}?from=mail`;
   return `
-<div style="border-radius:16px;padding:28px 24px;background:linear-gradient(135deg,${c.from},${c.to});background-color:${c.from};">
-  <div style="font-size:40px;line-height:1;">${escapeHtml(c.emoji)}</div>
-  <h1 style="font-size:22px;line-height:1.35;margin:14px 0 6px;color:#15181e;">${escapeHtml(p.title ?? "").replace(/\n/g, "<br>")}</h1>
-  <p style="font-size:14px;line-height:1.6;margin:0;color:#3b424d;">${escapeHtml(p.summary ?? "")}</p>
-</div>
-<div style="padding:20px 4px 8px;">${bodyToHtml(p.body ?? "", S)}
-<p style="font-size:14px;line-height:1.7;margin:16px 0 0;color:#7a5200;font-weight:600;">${escapeHtml(SIGNOFF)}</p></div>
+<h1 style="font-size:26px;line-height:1.56;font-weight:700;margin:0 0 16px;color:#15181e;">${escapeHtml(p.title ?? "").replace(/\n/g, "<br>")}</h1>
+<div style="border-radius:16px;padding:36px 24px;margin:0 0 20px;text-align:center;background:linear-gradient(135deg,${c.from},${c.to});background-color:${c.from};font-size:48px;line-height:1;">${escapeHtml(c.emoji)}</div>
+${keyPointsHtml(p)}
+<div>${bodyToHtml(p.body ?? "", S)}
+<p style="font-size:15px;line-height:1.6;margin:20px 0 0;color:#7a5200;">${escapeHtml(SIGNOFF)}</p></div>
 ${sourcesHtml(p)}
-<p style="margin:0 0 32px;"><a href="${url}" style="font-size:14px;color:#7a5200;">웹에서 보기 →</a></p>`;
+<p style="margin:8px 0 36px;text-align:center;"><a href="${url}" style="display:inline-block;background:#3b2a20;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 28px;border-radius:14px;">웹에서 보고 댓글 남기기</a></p>`;
 }
 
 export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; html: string; unsubscribeUrl: string } {
@@ -57,9 +66,9 @@ export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; h
   const date = posts[0]?.publish_date ? formatIssueDate(posts[0].publish_date) : "";
   const first = oneLine(posts[0]?.title) || `오늘의 ${BRAND}`; // 메일 제목은 한 줄로
   const subject = posts.length <= 1 ? first : `${first} 외 ${posts.length - 1}편`;
-  const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f5f6f8;">
-<div style="max-width:600px;margin:0 auto;padding:24px 16px;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">
-  <p style="font-size:12px;color:#5a6270;margin:0 0 12px;">${escapeHtml(BRAND)} · ${escapeHtml(date)}</p>
+  const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#ffffff;">
+<div style="max-width:600px;margin:0 auto;padding:28px 20px;font-family:${FONT};color:#15181e;">
+  <p style="font-size:13px;font-weight:700;color:#7a5200;margin:0 0 14px;">${escapeHtml(BRAND)} · ${escapeHtml(date)}</p>
   ${posts.map(postHtml).join('<hr style="border:0;border-top:1px solid #e1e4e9;margin:8px 0 32px;">')}
   <p style="font-size:12px;line-height:1.6;color:#8a919c;margin:0;border-top:1px solid #e1e4e9;padding-top:16px;">
     이 메일은 ${escapeHtml(BRAND)}를 구독한 ${escapeHtml(sub.email)}로 보냈어요.<br>
@@ -134,4 +143,14 @@ export async function sendBatch(posts: Post[], subs: Subscriber[]): Promise<{ se
     else { failed += chunk.length; errors.push(r.error); }
   }
   return { sent, failed, errors };
+}
+
+/** 테스트 메일: 한 주소로만 보내요. 글 상태(발송 여부)는 바꾸지 않아요. 보내는 사람이 없으면 Resend 테스트 주소를 써요. */
+export async function sendTest(posts: Post[], to: string): Promise<{ ok: true; from: string } | { ok: false; error: string }> {
+  if (!process.env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY가 없어요." };
+  // onboarding@resend.dev: 도메인 인증 전에 쓰는 Resend 테스트 주소. Resend 가입 이메일로만 보낼 수 있어요.
+  const from = process.env.NEWSLETTER_FROM || `${BRAND} <onboarding@resend.dev>`;
+  const m = buildEmail(posts, { id: "test", email: to, unsubscribed_token: "00000000-0000-0000-0000-000000000000" });
+  const r = await resendPost("/emails", { from, to: [to], subject: `[테스트] ${m.subject}`, html: m.html }, await keyOf(["test", to, String(Date.now())]));
+  return r.ok ? { ok: true, from } : r;
 }

@@ -97,7 +97,8 @@
 .bh .post .meta { font-size: 13px; color: #8a7262; margin-bottom: 22px; }
 .bh .post .body p { font-size: 16px; line-height: 1.75; color: #4a3a30; margin-bottom: 14px; }
 .bh .post .actions { display: flex; gap: 10px; margin-top: 22px; }
-.bh .post .actions a { flex: 1; text-align: center; text-decoration: none; border-radius: 14px; padding: 13px 0; font-weight: 700; font-size: 15px; }
+.bh .post .actions a, .bh .post .actions button { flex: 1; text-align: center; text-decoration: none; border: 0; border-radius: 14px; padding: 13px 0; font-family: inherit; font-weight: 700; font-size: 15px; line-height: 1.4; cursor: pointer; }
+.bh .post .actions button:focus-visible, .bh .post .actions a:focus-visible { outline: 2px solid #3b2a20; outline-offset: 2px; }
 .bh .post .actions .full { background: #3b2a20; color: #fff; }
 .bh .post .actions .sub { background: #f0e2d2; color: #3b2a20; }
 

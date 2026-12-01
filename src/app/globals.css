@@ -1,5 +1,5 @@
 :root {
-  --bg: #ffffff; --surface: #ffffff; --ink: #15181e; --muted: #5a6270; --line: #e1e4e9;
+  --soft: #f5f6f8; --bg: #ffffff; --surface: #ffffff; --ink: #15181e; --muted: #5a6270; --line: #e1e4e9;
   --accent: #d9940c; --accent-soft: #fdf3df; --accent-ink: #7a5200;
   --hi: #cf3f3f; --hi-soft: #fbe9e9; --lo: #2f8a5f; --lo-soft: #e5f4ec;
 }
@@ -10,7 +10,7 @@ body {
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0f1216; --surface: #171b21; --ink: #e9ecf1; --muted: #9aa3b1; --line: #2a3039;
+    --soft: #1c2027; --bg: #0f1216; --surface: #171b21; --ink: #e9ecf1; --muted: #9aa3b1; --line: #2a3039;
     --accent: #f2b544; --accent-soft: #2c2414; --accent-ink: #f6c96a;
     --hi: #ef6b6b; --hi-soft: #2e1a1b; --lo: #5cc092; --lo-soft: #15281f;
     color-scheme: dark;
@@ -611,3 +611,30 @@ html[data-intro="off"] .letter-intro { display: none; }
 .sec-bar .b { background: var(--hi); }
 .sec-bar .s { background: var(--lo); }
 @media (max-width: 560px) { .sec-day { grid-template-columns: 48px 1fr; } .sec-day .hint { grid-column: 2; } }
+
+/* 글 아래 댓글·구독 상자 (Figma 반영) */
+.wl-comments { gap: 14px; padding-top: 20px; }
+.wl-comments h2 { font-size: 18px; font-weight: 400; }
+.wl-comment-form { gap: 8px; }
+.wl-comment-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.wl-comment-form .wl-comment-nick { width: 200px; max-width: 60%; height: 40px; padding: 9px 12px; border-radius: 10px; }
+.wl-comment-top .btn { flex: none; height: 40px; padding: 9px 12px; border-radius: 10px; font-size: 14px; font-weight: 400; }
+.wl-comment-form textarea { min-height: 94px; border-radius: 10px; }
+.wl-comment-count { margin: 0; font-size: 13px; color: var(--muted); }
+.wl-cta { gap: 14px; padding: 28px 16px; border-radius: 16px; background: var(--surface); }
+.wl-cta h2 { font-size: 18px; font-weight: 400; }
+.wl-cta .wl-sub { max-width: 520px; gap: 10px; }
+.hero-form .btn { border-radius: 10px; padding: 12px 20px; font-size: 14px; font-weight: 400; }
+.wl-consent { font-size: 13px; }
+.wl-privacy { background: var(--soft); border-color: var(--line); border-radius: 10px; padding: 10px 12px; }
+.wl-privacy dt { font-weight: 400; }
+.wl-privacy dd { margin-left: 7px; }
+/* 관리자: 메일 미리보기 */
+.mail-preview { display: flex; flex-direction: column; gap: 12px; margin: 16px 0; }
+.mail-subject { margin: 0; font-size: 15px; }
+.mail-frames { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+.mail-frames figure { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.mail-frame { border: 1px solid var(--line); border-radius: 12px; background: #fff; height: 720px; }
+.mail-frame.desk { width: 640px; max-width: calc(100vw - 32px); }
+.mail-frame.mob { width: 375px; max-width: calc(100vw - 32px); }
+.test-mail { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }

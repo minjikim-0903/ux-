@@ -50,14 +50,18 @@ export function Comments({ postId }: { postId: string }) {
   return (
     <section className="wl-comments" aria-labelledby="comments-title">
       <form className="wl-comment-form" onSubmit={submit}>
-        <input
-          className="wl-comment-nick"
-          value={nickname}
-          maxLength={20}
-          onChange={(e) => setNickname(e.target.value)}
-          placeholder="닉네임 (비우면 익명)"
-          aria-label="닉네임"
-        />
+        {/* Figma: 닉네임 칸 왼쪽, "댓글 남기기" 버튼 오른쪽 */}
+        <div className="wl-comment-top">
+          <input
+            className="wl-comment-nick"
+            value={nickname}
+            maxLength={20}
+            onChange={(e) => setNickname(e.target.value)}
+            placeholder="닉네임"
+            aria-label="닉네임 (비우면 익명)"
+          />
+          <button type="submit" className="btn primary" disabled={sending}>{sending ? "남기는 중…" : "댓글 남기기"}</button>
+        </div>
         <textarea
           value={body}
           maxLength={500}
@@ -68,10 +72,7 @@ export function Comments({ postId }: { postId: string }) {
           required
         />
         <input className="wl-trap" tabIndex={-1} autoComplete="off" aria-hidden="true" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-        <div className="wl-comment-actions">
-          <span className="hint">{body.length}/500 · 링크는 넣을 수 없어요</span>
-          <button type="submit" className="btn primary" disabled={sending}>{sending ? "남기는 중…" : "댓글 남기기"}</button>
-        </div>
+        <p className="wl-comment-count">{body.length}/500 · 링크는 넣을 수 없어요</p>
         {error && <p className="error" role="alert">{error}</p>}
       </form>
 

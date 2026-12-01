@@ -21,6 +21,7 @@ export default async function EditLetterPost({ params }: Props) {
     <main className="wrap narrow-admin">
       <Link href="/admin/letter" className="link-btn back">← 글 목록</Link>
       <h1>{post.title || post.topic || "글"}</h1>
+      <p><Link href={`/admin/letter/${post.id}/preview`} className="btn">메일 미리보기 · 테스트 발송 →</Link></p>
       {/* key: 저장 후 새로고침되면 입력칸을 서버 값으로 다시 채워요 */}
       <Editor key={post.updated_at} post={post} />
     </main>
