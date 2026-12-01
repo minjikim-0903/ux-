@@ -6,6 +6,7 @@ import { formatIssueDate } from "@/lib/letter/dates";
 import { getPublished } from "@/lib/letter/repo";
 import { Cover } from "../cover";
 import { SubscribeForm } from "../subscribe-form";
+import { Comments } from "../comments";
 import { BRAND, SIGNOFF } from "@/lib/letter/brand";
 
 export const revalidate = 300;
@@ -51,6 +52,7 @@ export default async function LetterIssue({ params }: Props) {
           </section>
         )}
       </article>
+      <Comments postId={post.id} />
       <section className="wl-cta">
         <h2>내일 아침에도 받아보세요</h2>
         <SubscribeForm />

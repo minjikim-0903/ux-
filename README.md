@@ -27,12 +27,12 @@ Supabase 대시보드에서 **Authentication → Sign In / Providers → Allow a
 
 API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"를 누르세요.
 
-## Morph 뉴스레터 (`/letter`)
+## 갓생스쿱 뉴스레터 (`/letter`)
 
-**Morph**(모프, "모습이 바뀌다")는 경험과 역량을 반죽해 더 나은 나를 굽는 커리어 뉴스레터예요. 슬로건은 "Bake Your Better Self.", 톤은 Playful · Positive · Curious · Growth. 매일 아침 9시에 보내요. 화면은 카드형 목록(`/letter`)과 상세(`/letter/[id]`), 관리는 `/admin/letter`(관리자 "뉴스레터" 탭). 브랜드 이름은 `src/lib/letter/brand.ts` 한 곳에서 바꿔요.
+**갓생스쿱**(갓생 + 한 스쿱)은 나를 돌보는 작은 습관을 반죽해 더 나은 나를 굽는 뷰티·웰니스 뉴스레터예요. 슬로건은 "Bake Your Better Self.", 톤은 Playful · Positive · Curious · Growth. 매일 아침 9시에 보내요. 화면은 카드형 목록(`/letter`)과 상세(`/letter/[id]`), 관리는 `/admin/letter`(관리자 "뉴스레터" 탭). 브랜드 이름은 `src/lib/letter/brand.ts` 한 곳에서 바꿔요.
 
 ```txt
-[주제 입력]  수동: 참고 유튜브 영상(설명을 재료로) · 주제 · 내 인사이트 → AI가 작성, 또는 원문 본문 / 자동: 매일 7시 AI가 커리어 자산 주제 선택
+[주제 입력]  수동: 참고 유튜브 영상(설명을 재료로) · 주제 · 내 인사이트 → AI가 작성, 또는 원문 본문 / 자동: 매일 7시 AI가 뷰티·웰니스 주제 선택
    ↓
 [검수]       원문은 건너뜀. 반려 → 반려 분석·다시 쓰기, 최대 3회 → 그래도 안 되면 중단 + 슬랙
    ↓
@@ -44,7 +44,7 @@ API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"
 ```
 
 - 공통 파이프라인: `src/lib/letter/pipeline.ts` (수동·자동 같은 엔진)
-- 프롬프트는 `src/lib/letter/prompts.ts`에서만 관리해요. 연봉·합격 보장, 지어낸 통계, 불안 마케팅 표현은 검수에서 반려돼요.
+- 프롬프트는 `src/lib/letter/prompts.ts`에서만 관리해요. 의학적 진단·치료 표현, 화장품·영양제 효능 과장, 체중 감량 약속, 외모 비하, 특정 제품 광고, 지어낸 통계는 검수에서 반려돼요.
 - 참고 영상과 출처: 어드민에서 넣은 출처와 참고 영상은 글 아래 출처 목록에 붙고, AI는 그 안에서만 인용해요.
 - 구독은 수신 동의 체크 후 바로 돼요 (확인 메일 없음). 메일마다 해지 링크가 있어요.
 - 도중에 멈춘 작성·발송(시간 초과 등)은 크론마다 찾아서 정리하고 슬랙으로 알려요.
@@ -57,7 +57,7 @@ API 키 없이 화면만 보려면 메인에서 "예시 리포트 먼저 보기"
 | 이름 | 용도 |
 | --- | --- |
 | `RESEND_API_KEY` | 메일 발송 ([Resend](https://resend.com)) |
-| `NEWSLETTER_FROM` | 보내는 사람. 예: `Morph <letter@내도메인>` (Resend에서 인증한 도메인) |
+| `NEWSLETTER_FROM` | 보내는 사람. 예: `갓생스쿱 <letter@내도메인>` (Resend에서 인증한 도메인) |
 | `SITE_URL` | 메일 속 링크용 사이트 주소. 예: `https://내도메인` |
 | `SLACK_WEBHOOK_URL` | 슬랙 Incoming Webhook. 없으면 서버 로그에만 남겨요 |
 | `CRON_SECRET` | Vercel Cron 인증. 없으면 크론 주소가 열리지 않아요 |

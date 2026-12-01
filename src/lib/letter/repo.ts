@@ -235,3 +235,41 @@ export async function publicStats(today: string): Promise<PublicStats | null> {
   const visitors = new Set((views.data ?? []).map((v: { visitor_id: string }) => v.visitor_id));
   return { visitorsToday: visitors.size, subscribers: subs.count ?? 0 };
 }
+
+// ── 댓글 ───────────────────────────────────────────────────
+const COMMENTS = "letter_comments";
+export type Comment = { id: string; post_id: string; nickname: string; body: string; hidden: boolean; created_at: string };
+
+/** 글에 달린 보이는 댓글 (오래된 순). */
+export async function listComments(postId: string): Promise<Pick<Comment, "id" | "nickname" | "body" | "created_at">[]> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).select("id, nickname, body, created_at")
+    .eq("post_id", postId).eq("hidden", false).order("created_at").limit(300);
+  if (error) fail("댓글을 불러오지 못했어요", error);
+  return data ?? [];
+}
+
+export async function addComment(postId: string, nickname: string, body: string): Promise<Pick<Comment, "id" | "nickname" | "body" | "created_at">> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).insert({ post_id: postId, nickname, body })
+    .select("id, nickname, body, created_at").single();
+  if (error) fail("댓글을 남기지 못했어요", error);
+  return data;
+}
+
+/** 관리자: 최근 댓글 (숨긴 것 포함) + 글 제목. */
+export async function recentComments(limit = 50): Promise<(Comment & { post_title: string | null })[]> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS)
+    .select("id, post_id, nickname, body, hidden, created_at, letter_posts(title)")
+    .order("created_at", { ascending: false }).limit(limit);
+  if (error) fail("댓글을 불러오지 못했어요", error);
+  return (data ?? []).map((c) => {
+    const rel = c.letter_posts as unknown as { title: string | null } | { title: string | null }[] | null;
+    const title = Array.isArray(rel) ? rel[0]?.title ?? null : rel?.title ?? null;
+    return { id: c.id, post_id: c.post_id, nickname: c.nickname, body: c.body, hidden: c.hidden, created_at: c.created_at, post_title: title };
+  });
+}
+
+export async function deleteComment(id: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).delete().eq("id", id).select("id");
+  if (error) fail("댓글을 지우지 못했어요", error);
+  return (data ?? []).length > 0;
+}

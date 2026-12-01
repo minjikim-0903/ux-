@@ -119,4 +119,3 @@
 @media (prefers-reduced-motion: reduce) {
   .bh .cookie-wrap, .bh .chip.cookie-chip.show { animation: none; }
 }
-.bh .copy h1 .ko { font-size: .62em; font-weight: 700; color: #8a7262; margin-left: 4px; }

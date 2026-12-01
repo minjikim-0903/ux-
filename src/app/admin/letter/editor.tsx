@@ -145,7 +145,7 @@ export function Editor({ post }: { post: Post | null }) {
               <VideoPicker videos={videos} onChange={setVideos} />
               <label className="wl-field">
                 <span className="label">주제{videos.length ? " (선택 · 비우면 영상 제목)" : ""}</span>
-                <input value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="예: 금요일 10분 업무 기록으로 이력서 쌓기" />
+                <input value={topic} maxLength={200} onChange={(e) => setTopic(e.target.value)} placeholder="예: 겨울철 건조한 피부, 세안 습관부터 바꾸기" />
               </label>
               <label className="wl-field">
                 <span className="label">내 인사이트</span>
@@ -170,7 +170,7 @@ export function Editor({ post }: { post: Post | null }) {
           <label className="wl-field">
             <span className="label">출처 (선택 · 한 줄에 하나)</span>
             <textarea rows={3} value={sources} maxLength={5000} onChange={(e) => setSources(e.target.value)}
-              placeholder={"제목 | https://주소\n커리어 회고 템플릿 | https://..."} />
+              placeholder={"제목 | https://주소\n자외선 차단제 바르는 양 | https://..."} />
             <span className="wl-hint">글 아래 출처 목록으로 붙어요. {mode === "seed" ? "AI는 여기 있는 출처 안에서만 숫자나 연구를 인용해요." : "주소만 적으면 사이트 이름이 제목이 돼요."}</span>
           </label>
 

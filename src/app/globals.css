@@ -469,7 +469,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs-spacer { flex: 1; }
 .wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
 
-/* 사이트 헤더: Morph 로고 · 뉴스레터 | UX검증 */
+/* 사이트 헤더: 갓생스쿱 로고 · 뉴스레터 | UX검증 */
 .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .site-header-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
@@ -519,3 +519,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .hero-form input:disabled::placeholder { color: var(--muted); opacity: .7; }
 .hero-form .btn:disabled { cursor: not-allowed; }
 input:disabled { cursor: not-allowed; }
+/* 글 댓글 */
+.wl-comments { display: flex; flex-direction: column; gap: 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+.wl-comments h2 { font-size: 18px; }
+.wl-comment-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.wl-comment-list li { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.wl-comment-meta { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
+.wl-comment-meta b { color: var(--ink); }
+.wl-comment-body { font-size: 15px; line-height: 1.6; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.wl-comment-form { display: flex; flex-direction: column; gap: 8px; }
+.wl-comment-form input:not(.wl-trap), .wl-comment-form textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); font: inherit; font-size: 15px; }
+.wl-comment-nick { max-width: 240px; }
+.wl-comment-form textarea { resize: vertical; line-height: 1.6; }
+.wl-comment-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.admin-comment-body { white-space: pre-wrap; min-width: 240px; max-width: 420px; overflow-wrap: anywhere; }

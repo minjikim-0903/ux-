@@ -1,4 +1,4 @@
-// Morph 베이커리 3D 장면 (홈 히어로).
+// 갓생스쿱 베이커리 3D 장면 (홈 히어로).
 // 프로토타입(bakery-hero-v7.html)의 three.js 코드를 거의 그대로 옮긴 파일이에요. 장면을 고칠 때는 여기만 보면 돼요.
 // 사이트와 이어지는 부분만 바뀌었어요:
 //   - 오늘의 쿠키 = 실제 최신 글 (opts.post). 글이 없으면 "곧 나와요" 안내 후 구독으로 안내해요.
@@ -98,6 +98,9 @@ export function mountBakery(hero, opts) {
     const tex = canvasTex(512, Math.round(512 * h / w), (g, W, H) => {
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       g.fillStyle = fg; g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
+    // 글자가 판보다 길면(한글 이름 등) 들어갈 때까지 줄여요.
+    let size = parseInt(font.match(/(\d+)px/)?.[1] ?? "64", 10);
+    while (size > 20 && g.measureText(text).width > W * 0.9) { size -= 4; g.font = font.replace(/\d+px/, size + "px"); }
       g.fillText(text, W / 2, H / 2 + 4);
     });
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }));

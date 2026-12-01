@@ -3,7 +3,8 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { formatIssueDate } from "@/lib/letter/dates";
 import { SEND_TEXT, STATUS_TEXT } from "@/lib/letter/labels";
-import { listPosts, type Post } from "@/lib/letter/repo";
+import { listPosts, recentComments, type Post } from "@/lib/letter/repo";
+import { CommentDelete } from "./comment-delete";
 import { releaseStuck } from "@/lib/letter/watchdog";
 import { BRAND } from "@/lib/letter/brand";
 
@@ -35,12 +36,13 @@ function Stat({ label, value, hint, warn }: { label: string; value: number | str
 export default async function LetterAdmin() {
   const errors: string[] = [];
   await releaseStuck().catch(() => {});
-  const [overview, posts] = await Promise.all([
+  const [overview, posts, comments] = await Promise.all([
     supabaseAdmin().rpc("letter_overview").then((r) => {
       if (r.error) errors.push(r.error.message);
       return (r.data ?? null) as Overview | null;
     }),
     listPosts().catch((e: Error) => { errors.push(e.message); return [] as Post[]; }),
+    recentComments().catch(() => null),
   ]);
   const o = overview;
   const maxViews = Math.max(1, ...(o?.daily.map((d) => d.views) ?? [0]));
@@ -137,6 +139,34 @@ export default async function LetterAdmin() {
                     <td><span className={`wl-badge ${p.status}`}>{STATUS_TEXT[p.status]}</span></td>
                     <td>{p.status === "published" && p.send_status === "pending" ? "웹에만 발행"
                       : p.status === "published" || p.send_status !== "pending" ? `${SEND_TEXT[p.send_status]}${p.sent_count != null ? ` · ${p.sent_count}명` : ""}` : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="admin-card">
+        <h2>최근 댓글</h2>
+        {comments === null ? (
+          <p className="hint">댓글을 불러오지 못했어요.</p>
+        ) : comments.length === 0 ? (
+          <p className="hint">아직 댓글이 없어요.</p>
+        ) : (
+          <div className="admin-scroll">
+            <table className="admin-table">
+              <thead>
+                <tr><th>언제</th><th>글</th><th>닉네임</th><th>내용</th><th></th></tr>
+              </thead>
+              <tbody>
+                {comments.map((c) => (
+                  <tr key={c.id}>
+                    <td className="mono">{new Date(c.created_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}</td>
+                    <td><Link href={`/letter/${c.post_id}`} target="_blank">{c.post_title || "(제목 없음)"}</Link></td>
+                    <td>{c.nickname}</td>
+                    <td className="admin-comment-body">{c.body}</td>
+                    <td><CommentDelete id={c.id} /></td>
                   </tr>
                 ))}
               </tbody>

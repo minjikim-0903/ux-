@@ -40,17 +40,17 @@ export async function ask<S extends z.ZodType>(key: PromptKey, user: string, sch
 function mock(key: PromptKey, user: string): unknown {
   switch (key) {
     case "selectTopic":
-      return { topic: "금요일 10분 업무 기록", angle: "이력서에 쓸 게 쌓이는 가장 작은 습관" };
+      return { topic: "자기 전 30분 휴대폰 내려놓기", angle: "잠이 좋아지는 가장 작은 습관" };
     case "writeDraft":
     case "reviseDraft":
       return {
         body: [
-          "이력서를 열었는데, 지난 1년 동안 뭘 했는지 잘 떠오르지 않아요.",
-          "## 기억보다 기록",
-          "한 일은 금방 잊혀요. 금요일마다 10분만 적어두면 1년 뒤 쓸 거리가 쌓여 있어요.",
+          "분명 일찍 누웠는데, 눈을 뜨니 오히려 더 피곤한 아침이 있어요.",
+          "## 화면 대신 조명 낮추기",
+          "자기 전 30분만 휴대폰을 멀리 두고 조명을 낮춰도 몸이 쉴 준비를 해요.",
           "## 오늘 해볼 것",
-          "- 이번 주에 한 일 3줄 적기",
-          "- 그중 하나에 숫자(시간, 사람 수, 결과) 붙여보기",
+          "- 오늘 밤 휴대폰 충전기를 침대에서 먼 곳에 두기",
+          "- 자기 전 물 한 컵 마시고 5분 스트레칭하기",
           `\n(테스트 본문: ${user.slice(0, 40)})`,
         ].join("\n\n"),
       };
@@ -58,10 +58,10 @@ function mock(key: PromptKey, user: string): unknown {
       return { pass: true, problems: [], fix: "" };
     case "finish":
       return {
-        title: "금요일 10분, 이력서가 쌓여요",
-        meta_description: "금요일 10분 업무 기록으로 커리어 자산을 쌓는 방법을 알려드려요.",
-        summary: "한 일은 금방 잊혀요. 금요일마다 10분만 적어두면 1년 뒤 이력서에 쓸 거리가 쌓여 있어요.",
-        cover: { emoji: "🧱", from: "#f3ead9", to: "#dfe8f3" },
+        title: "자기 전 30분, 휴대폰 내려놓기",
+        meta_description: "자기 전 30분 휴대폰을 내려놓고 잠을 챙기는 작은 습관을 알려드려요.",
+        summary: "일찍 누워도 피곤하다면 잠들기 전 30분을 바꿔보세요. 화면 대신 조명을 낮추는 것부터예요.",
+        cover: { emoji: "🌙", from: "#efe6f7", to: "#dfeaf3" },
       };
   }
 }
