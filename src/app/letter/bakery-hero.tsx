@@ -25,8 +25,10 @@ export function BakeryHero({ brand, post, stats }: { brand: string; post: HeroPo
     let cancelled = false;
     let seen = false;
     try { seen = !!post && localStorage.getItem(SEEN_KEY) === post.id; } catch { /* 저장 막힘 */ }
-    import("./bakery-scene")
-      .then(({ mountBakery }) => {
+    // 3D 간판 글자를 Pretendard로 그리려고 글꼴부터 받아요 (늦으면 2초 뒤 그냥 진행).
+    const fontReady = Promise.race([document.fonts.load("bold 70px \"Pretendard Variable\"").catch(() => null), new Promise((ok) => setTimeout(ok, 2000))]);
+    Promise.all([import("./bakery-scene"), fontReady])
+      .then(([{ mountBakery }]) => {
         if (cancelled) return;
         cleanup = mountBakery(hero, {
           brand,

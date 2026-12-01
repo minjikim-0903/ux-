@@ -1,5 +1,5 @@
 import "server-only";
-import { bodyToHtml, cleanSources, escapeHtml } from "./body";
+import { bodyToHtml, cleanSources, escapeHtml, oneLine } from "./body";
 import { formatIssueDate } from "./dates";
 import type { Post, Subscriber } from "./repo";
 import { safeCover } from "./schema";
@@ -38,11 +38,12 @@ function sourcesHtml(p: Post): string {
 
 function postHtml(p: Post): string {
   const c = safeCover(p.cover);
-  const url = `${siteUrl()}/letter/${p.id}`;
+  // from=mail: 메일로 들어온 사람(이미 구독자)에게는 구독 팝업을 띄우지 않아요.
+  const url = `${siteUrl()}/letter/${p.id}?from=mail`;
   return `
 <div style="border-radius:16px;padding:28px 24px;background:linear-gradient(135deg,${c.from},${c.to});background-color:${c.from};">
   <div style="font-size:40px;line-height:1;">${escapeHtml(c.emoji)}</div>
-  <h1 style="font-size:22px;line-height:1.35;margin:14px 0 6px;color:#15181e;">${escapeHtml(p.title ?? "")}</h1>
+  <h1 style="font-size:22px;line-height:1.35;margin:14px 0 6px;color:#15181e;">${escapeHtml(p.title ?? "").replace(/\n/g, "<br>")}</h1>
   <p style="font-size:14px;line-height:1.6;margin:0;color:#3b424d;">${escapeHtml(p.summary ?? "")}</p>
 </div>
 <div style="padding:20px 4px 8px;">${bodyToHtml(p.body ?? "", S)}
@@ -54,7 +55,7 @@ ${sourcesHtml(p)}
 export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; html: string; unsubscribeUrl: string } {
   const unsubscribeUrl = `${siteUrl()}/letter/unsubscribe?token=${sub.unsubscribed_token}`;
   const date = posts[0]?.publish_date ? formatIssueDate(posts[0].publish_date) : "";
-  const first = posts[0]?.title?.trim() || `오늘의 ${BRAND}`;
+  const first = oneLine(posts[0]?.title) || `오늘의 ${BRAND}`; // 메일 제목은 한 줄로
   const subject = posts.length <= 1 ? first : `${first} 외 ${posts.length - 1}편`;
   const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#f5f6f8;">
 <div style="max-width:600px;margin:0 auto;padding:24px 16px;font-family:-apple-system,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;">

@@ -42,12 +42,12 @@ export function safeCover(c: Partial<Cover> | null | undefined): Cover {
   };
 }
 
-/** 한눈에 요약: 빈 줄을 빼고, 줄 앞 기호를 지우고, 최대 5줄 · 줄당 120자로 맞춰요. */
+/** 3줄 요약: 빈 줄을 빼고, 줄 앞 기호를 지우고, 딱 3줄 · 줄당 120자로 맞춰요. */
 export function cleanKeyPoints(points: unknown): string[] {
   if (!Array.isArray(points)) return [];
   return points
     .filter((p): p is string => typeof p === "string")
     .map((p) => p.replace(/^[\s\-•·*\d.)]+/, "").trim().slice(0, 120))
     .filter(Boolean)
-    .slice(0, 5);
+    .slice(0, 3);
 }

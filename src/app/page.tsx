@@ -3,6 +3,7 @@ import Link from "next/link";
 import { formatIssueDate, kstToday } from "@/lib/letter/dates";
 import { listPublished, publicStats, type Post, type PublicStats } from "@/lib/letter/repo";
 import { BakeryHero, type HeroPost } from "./letter/bakery-hero";
+import { oneLine } from "@/lib/letter/body";
 import { Cover } from "./letter/cover";
 import { BRAND, BRAND_TAGLINE } from "@/lib/letter/brand";
 
@@ -26,7 +27,7 @@ function excerpt(body: string | null): string[] {
 function toHeroPost(p: Post, issueNo: number): HeroPost {
   return {
     id: p.id,
-    title: p.title ?? "",
+    title: oneLine(p.title),
     date: p.publish_date ? formatIssueDate(p.publish_date) : "",
     issue: `${issueNo}호`,
     readTime: `${Math.max(1, Math.round((p.body?.length ?? 0) / 500))}분`,

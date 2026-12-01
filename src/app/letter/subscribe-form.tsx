@@ -23,6 +23,8 @@ export function SubscribeForm() {
       });
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "구독하지 못했어요.");
       setState("done");
+      // 구독한 브라우저에는 구독 팝업을 다시 띄우지 않아요.
+      try { localStorage.setItem("letter-subscribed", "1"); } catch { /* 저장 막힘 */ }
     } catch (err) {
       setError(err instanceof Error ? err.message : "구독하지 못했어요.");
       setState("idle");

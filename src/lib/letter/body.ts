@@ -10,6 +10,11 @@
 //   유튜브 주소 한 줄                   → 영상
 //   **굵게**                           → 굵은 글자
 
+/** 제목 줄바꿈(Enter)은 글 제목에서만 살리고, 검색결과·메일 제목·미리보기에서는 한 줄로 써요. */
+export function oneLine(s: string | null | undefined): string {
+  return (s ?? "").replace(/\s*\n\s*/g, " ").trim();
+}
+
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
 }

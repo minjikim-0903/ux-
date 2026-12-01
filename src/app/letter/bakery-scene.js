@@ -94,7 +94,7 @@ export function mountBakery(hero, opts) {
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
     return t;
   }
-  function textPlane(text, w, h, { bg = "#3b2a20", fg = "#fff6ea", font = "bold 64px sans-serif" } = {}) {
+  function textPlane(text, w, h, { bg = "#3b2a20", fg = "#fff6ea", font = "bold 64px 'Pretendard Variable', Pretendard, sans-serif" } = {}) {
     const tex = canvasTex(512, Math.round(512 * h / w), (g, W, H) => {
       g.fillStyle = bg; g.fillRect(0, 0, W, H);
       g.fillStyle = fg; g.font = font; g.textAlign = "center"; g.textBaseline = "middle";
@@ -148,11 +148,11 @@ export function mountBakery(hero, opts) {
   mesh(box(0.08, DOOR_H, 0.26), frameM, DOOR_X0 + DOOR_W + 0.04, DOOR_H / 2, Z0 - 0.1);
   mesh(box(DOOR_W + 0.16, 0.08, 0.26), frameM, DOOR_X0 + DOOR_W / 2, DOOR_H + 0.04, Z0 - 0.1);
   mesh(box(DOOR_W, DOOR_H, 0.02), mat("#cfe9f5", { emissive: "#cfe9f5", emissiveIntensity: 0.4 }), DOOR_X0 + DOOR_W / 2, DOOR_H / 2, Z0 - 0.22);
-  const sign = textPlane(`${opts.brand.toUpperCase()} BAKERY`, 2.0, 0.42, { bg: "#3b2a20", fg: "#fff6ea", font: "bold 70px sans-serif" });
+  const sign = textPlane(`${opts.brand.toUpperCase()} BAKERY`, 2.0, 0.42, { bg: "#3b2a20", fg: "#fff6ea", font: "bold 70px 'Pretendard Variable', Pretendard, sans-serif" });
   sign.position.set(2.0, 1.85, Z0 + 0.05); scene.add(sign);
-  const menu = textPlane("MENU", 0.9, 0.6, { bg: "#2f3a2e", fg: "#eaf0e4", font: "bold 90px sans-serif" });
+  const menu = textPlane("MENU", 0.9, 0.6, { bg: "#2f3a2e", fg: "#eaf0e4", font: "bold 90px 'Pretendard Variable', Pretendard, sans-serif" });
   menu.position.set(3.95, 1.9, Z0 + 0.05); scene.add(menu);
-  const openSign = textPlane("OPEN", 0.42, 0.18, { bg: "#e07a55", fg: "#fff", font: "bold 110px sans-serif" });
+  const openSign = textPlane("OPEN", 0.42, 0.18, { bg: "#e07a55", fg: "#fff", font: "bold 110px 'Pretendard Variable', Pretendard, sans-serif" });
 
   // ---------- 통유리 벽 ----------
   const glassM = new THREE.MeshStandardMaterial({ color: "#cfe8f5", transparent: true, opacity: 0.16, roughness: 0.05, metalness: 0.1, depthWrite: false, side: THREE.DoubleSide });
@@ -174,7 +174,7 @@ export function mountBakery(hero, opts) {
     const s = mesh(box(0.005, h, 0.06), glareM, GX + 0.03, 1.7, z); s.rotation.x = 0.5; s.castShadow = false;
     const s2 = mesh(box(0.005, h * 0.6, 0.03), glareM, GX + 0.03, 1.6, z + 0.12); s2.rotation.x = 0.5; s2.castShadow = false;
   }
-  const kSign = textPlane("OPEN KITCHEN", 1.0, 0.2, { bg: "#ffffff", fg: "#3b2a20", font: "bold 62px sans-serif" });
+  const kSign = textPlane("OPEN KITCHEN", 1.0, 0.2, { bg: "#ffffff", fg: "#3b2a20", font: "bold 62px 'Pretendard Variable', Pretendard, sans-serif" });
   kSign.position.set(GX + 0.03, 2.75, -0.05); kSign.rotation.y = Math.PI / 2; kSign.material.transparent = true; kSign.material.opacity = 0.85; scene.add(kSign);
 
   // 유리문 (주방 <-> 매장)
@@ -187,7 +187,7 @@ export function mountBakery(hero, opts) {
     mesh(box(0.06, 0.06, w), mullM, 0, 2.25, w / 2, glassDoor);
     mesh(box(0.06, 0.08, w), mullM, 0, 0.04, w / 2, glassDoor);
     mesh(box(0.05, 0.35, 0.04), mat("#d9b46a", { metalness: 0.6, roughness: 0.3 }), 0.06, 1.1, w - 0.15, glassDoor);
-    const st = textPlane("STAFF ONLY", 0.5, 0.12, { bg: "#ffffff", fg: "#5b4636", font: "bold 60px sans-serif" });
+    const st = textPlane("STAFF ONLY", 0.5, 0.12, { bg: "#ffffff", fg: "#5b4636", font: "bold 60px 'Pretendard Variable', Pretendard, sans-serif" });
     st.position.set(0.035, 1.6, w / 2); st.rotation.y = Math.PI / 2; glassDoor.add(st);
   }
   // 매장 출입문

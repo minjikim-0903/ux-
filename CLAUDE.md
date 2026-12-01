@@ -3,6 +3,7 @@
 작업을 시작하기 전에 아래 문서를 먼저 읽어요.
 
 - [docs/PLAN.md](docs/PLAN.md): 기획안. 서비스 목적, 만든 계기, 데이터·측정 원칙, 로드맵
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): 갓생스쿱 디자인 시스템. 글꼴(Pretendard), 글자 크기, 색, 반응형, 아이콘(Lucide), 본문 형식. 화면을 만들거나 고칠 때 기준이에요
 - [docs/UX-CRITERIA.md](docs/UX-CRITERIA.md): UX 검증 기준. 실제 진단 규칙은 `src/lib/rubric.ts`이고, 둘이 다르면 함께 고쳐요
 
 ## 답변 방식
