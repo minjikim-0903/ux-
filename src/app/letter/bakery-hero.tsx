@@ -51,7 +51,7 @@ export function BakeryHero({ brand, post, stats }: { brand: string; post: HeroPo
         <p className="formula">{BRAND_MEANING.formula}</p>
         <p className="line">{BRAND_MEANING.line}</p>
         <p>5분이면 다 먹는 뷰티·웰니스 쿠키 한 조각, 매일 아침 구워 보내드려요.</p>
-        <SubscribeForm />
+        <SubscribeForm privacy="popup" />
       </div>
 
       <div className="hud">

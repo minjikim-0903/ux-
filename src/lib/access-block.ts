@@ -42,7 +42,7 @@ export function judge(ua: string | null, country: string | null): Verdict {
 
 /** 막지 않는 경로: 예약 작업(Vercel cron), 구독 해지(법적으로 늘 열려 있어야 해요), robots·llms 안내. */
 export function alwaysAllowed(path: string): boolean {
-  return path.startsWith("/api/cron/") || path.startsWith("/letter/unsubscribe") || path.startsWith("/api/letter/unsubscribe") || path === "/robots.txt" || path === "/llms.txt";
+  return path.startsWith("/api/cron/") || path.startsWith("/letter/unsubscribe") || path.startsWith("/api/letter/unsubscribe") || path === "/robots.txt" || path === "/llms.txt" || path === "/api/letter/open" || path === "/api/letter/click";
 }
 
 /** robots.txt 에서 거절할 봇 (말 잘 듣는 봇은 여기서 먼저 멈춰요). AI 검색 봇은 넣지 않아요 (GEO). */

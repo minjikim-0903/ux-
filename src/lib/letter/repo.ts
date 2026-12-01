@@ -274,3 +274,64 @@ export async function deleteComment(id: string): Promise<boolean> {
   if (error) fail("댓글을 지우지 못했어요", error);
   return (data ?? []).length > 0;
 }
+
+// ── 메일 성과 · 다시 온 사람 · 조회수 ─────────────────────────
+const EVENTS = "letter_email_events";
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isUuid = (s: string | null | undefined): s is string => !!s && UUID_RE.test(s);
+export type EmailEventKind = "sent" | "open" | "click";
+
+/** 메일 기록 남기기. 실패해도 발송·열람에는 영향 없어요. */
+export async function recordEmailEvents(rows: { post_id: string; subscriber_id: string | null; kind: EmailEventKind }[]): Promise<void> {
+  if (!rows.length) return;
+  for (let i = 0; i < rows.length; i += 500) {
+    const { error } = await supabaseAdmin().from(EVENTS).insert(rows.slice(i, i + 500));
+    if (error) console.error("[letter] 메일 기록 실패:", error.message);
+  }
+}
+
+export type PostEmailStat = { post_id: string; sent: number; opened: number; clicked: number };
+export type EmailStats = { posts: PostEmailStat[]; repeatOpeners: number; openers: number };
+
+/** 글별로 보낸 사람·열어본 사람·누른 사람(중복 없이)과, 두 편 이상 열어본 구독자 수. */
+export async function emailStats(): Promise<EmailStats> {
+  const { data, error } = await supabaseAdmin().from(EVENTS).select("post_id, subscriber_id, kind").limit(100000);
+  if (error) fail("메일 기록을 불러오지 못했어요", error);
+  const per = new Map<string, { sent: Set<string>; open: Set<string>; click: Set<string> }>();
+  const openedPosts = new Map<string, Set<string>>();
+  for (const r of (data ?? []) as { post_id: string; subscriber_id: string | null; kind: EmailEventKind }[]) {
+    const who = r.subscriber_id ?? "?";
+    const cur = per.get(r.post_id) ?? { sent: new Set(), open: new Set(), click: new Set() };
+    cur[r.kind].add(who);
+    per.set(r.post_id, cur);
+    if (r.kind === "open" && r.subscriber_id) {
+      const s = openedPosts.get(r.subscriber_id) ?? new Set<string>();
+      s.add(r.post_id); openedPosts.set(r.subscriber_id, s);
+    }
+  }
+  return {
+    posts: [...per.entries()].map(([post_id, v]) => ({ post_id, sent: v.sent.size, opened: v.open.size, clicked: v.click.size })),
+    openers: openedPosts.size,
+    repeatOpeners: [...openedPosts.values()].filter((s) => s.size >= 2).length,
+  };
+}
+
+/** 글 조회수. 브라우저에서 실제로 연 것만 세요 (AI·봇은 조회 기록을 안 남겨요). */
+export async function postViewCount(postId: string): Promise<number | null> {
+  const { count, error } = await supabaseAdmin().from("page_views").select("id", { count: "exact", head: true }).eq("path", `/letter/${postId}`);
+  if (error) { console.error("[letter] 조회수 실패:", error.message); return null; }
+  return count ?? 0;
+}
+
+/** 최근 N일 뉴스레터 방문자 중 서로 다른 날 2번 이상 온 사람(다시 온 사람). */
+export async function returningVisitors(days = 30): Promise<{ visitors: number; returning: number } | null> {
+  const since = new Date(Date.now() - days * 86400_000).toISOString();
+  const { data, error } = await supabaseAdmin().from("letter_page_views").select("visitor_id, created_at").gte("created_at", since).limit(100000);
+  if (error) { console.error("[letter] 방문 기록 실패:", error.message); return null; }
+  const daysBy = new Map<string, Set<string>>();
+  for (const r of (data ?? []) as { visitor_id: string; created_at: string }[]) {
+    const d = new Date(r.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" });
+    const s = daysBy.get(r.visitor_id) ?? new Set<string>(); s.add(d); daysBy.set(r.visitor_id, s);
+  }
+  return { visitors: daysBy.size, returning: [...daysBy.values()].filter((s) => s.size >= 2).length };
+}

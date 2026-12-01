@@ -4,7 +4,8 @@ import { ListOrdered } from "lucide-react";
 import { notFound } from "next/navigation";
 import { bodyToHtml, cleanSources, oneLine } from "@/lib/letter/body";
 import { formatIssueDate } from "@/lib/letter/dates";
-import { getPublished } from "@/lib/letter/repo";
+import { getPublished, postViewCount } from "@/lib/letter/repo";
+import { ADMIN_PROFILE } from "@/lib/letter/bakery-config";
 import { cleanKeyPoints } from "@/lib/letter/schema";
 import { siteUrl } from "@/lib/letter/email";
 import { Cover } from "../cover";
@@ -42,6 +43,8 @@ export default async function LetterIssue({ params }: Props) {
   if (!post) notFound();
   const sources = cleanSources(post.sources);
   const keyPoints = cleanKeyPoints(post.key_points);
+  // 조회수: 브라우저에서 실제로 연 것만 (AI·봇은 조회 기록을 안 남겨요). 5분마다 새로 세요.
+  const views = await postViewCount(post.id);
   // 검색엔진·AI 답변 서비스가 읽는 글 정보 (구조화 데이터). 화면에는 안 보여요.
   const jsonLd = {
     "@context": "https://schema.org",
@@ -67,7 +70,7 @@ export default async function LetterIssue({ params }: Props) {
       <article className="wl-article">
         <h1>{post.title}</h1>
         <div className="wl-article-meta">
-          {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}
+          {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}{views !== null && <span className="wl-views"> · 조회 {views.toLocaleString()}</span>}</p>}
           {/* AI가 쓴 글(자동 글, 주제만 넣은 글)에만 밝혀요. 직접 쓴 원문 글에는 붙지 않아요. */}
           {(post.source === "auto" || post.input_mode === "seed") && <p className="wl-ai-note">AI 쿠키가 작성</p>}
         </div>
@@ -83,6 +86,7 @@ export default async function LetterIssue({ params }: Props) {
         {/* bodyToHtml은 모든 글자를 이스케이프한 뒤 정해진 태그만 만들어요 */}
         <div className="wl-body" dangerouslySetInnerHTML={{ __html: bodyToHtml(post.body ?? "") }} />
         <p className="wl-signoff">{SIGNOFF}</p>
+        <p className="wl-byline">AI 에이전트 {ADMIN_PROFILE.name}가 작성했어요.</p>
         {sources.length > 0 && (
           <section className="wl-sources">
             <h2 className="label">출처</h2>
@@ -98,7 +102,7 @@ export default async function LetterIssue({ params }: Props) {
       <SubscribePopup />
       <section className="wl-cta">
         <h2>내일 아침에도 받아보세요</h2>
-        <SubscribeForm />
+        <SubscribeForm privacy="popup" />
       </section>
     </main>
   );

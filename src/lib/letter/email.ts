@@ -1,7 +1,8 @@
 import "server-only";
 import { bodyToHtml, cleanSources, escapeHtml, oneLine } from "./body";
 import { formatIssueDate } from "./dates";
-import type { Post, Subscriber } from "./repo";
+import { isUuid, recordEmailEvents, type Post, type Subscriber } from "./repo";
+import { ADMIN_PROFILE } from "./bakery-config";
 import { safeCover } from "./schema";
 import { BRAND, SIGNOFF } from "./brand";
 
@@ -47,18 +48,22 @@ function keyPointsHtml(p: Post): string {
 </div>`;
 }
 
-function postHtml(p: Post): string {
+function postHtml(p: Post, subId: string): string {
   const c = safeCover(p.cover);
+  // 구독자에게 보낸 메일이면 링크를 우리 사이트를 거쳐 가게 해서 "누름"을 기록해요 (미리보기·테스트는 기록 안 함).
   // from=mail: 메일로 들어온 사람(이미 구독자)에게는 구독 팝업을 띄우지 않아요.
-  const url = `${siteUrl()}/letter/${p.id}?from=mail`;
+  const url = isUuid(subId) ? `${siteUrl()}/api/letter/click?p=${p.id}&s=${subId}` : `${siteUrl()}/letter/${p.id}?from=mail`;
+  // 열어봄 기록: 메일을 열면 보이지 않는 1px 그림을 불러와요.
+  const pixel = isUuid(subId) ? `<img src="${siteUrl()}/api/letter/open?p=${p.id}&s=${subId}" width="1" height="1" alt="" style="display:block;width:1px;height:1px;border:0;">` : "";
   return `
 <h1 style="font-size:26px;line-height:1.56;font-weight:700;margin:0 0 16px;color:#15181e;">${escapeHtml(p.title ?? "").replace(/\n/g, "<br>")}</h1>
 <div style="border-radius:16px;padding:36px 24px;margin:0 0 20px;text-align:center;background:linear-gradient(135deg,${c.from},${c.to});background-color:${c.from};font-size:48px;line-height:1;">${escapeHtml(c.emoji)}</div>
 ${keyPointsHtml(p)}
 <div>${bodyToHtml(p.body ?? "", S)}
-<p style="font-size:15px;line-height:1.6;margin:20px 0 0;color:#7a5200;">${escapeHtml(SIGNOFF)}</p></div>
+<p style="font-size:15px;line-height:1.6;margin:20px 0 0;color:#7a5200;">${escapeHtml(SIGNOFF)}</p>
+<p style="font-size:13px;line-height:1.6;margin:12px 0 0;color:#5a6270;">AI 에이전트 ${escapeHtml(ADMIN_PROFILE.name)}가 작성했어요.</p></div>
 ${sourcesHtml(p)}
-<p style="margin:8px 0 36px;text-align:center;"><a href="${url}" style="display:inline-block;background:#3b2a20;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 28px;border-radius:14px;">웹에서 보고 댓글 남기기</a></p>`;
+<p style="margin:8px 0 36px;text-align:center;"><a href="${url}" style="display:inline-block;background:#3b2a20;color:#ffffff;text-decoration:none;font-size:15px;font-weight:700;padding:13px 28px;border-radius:14px;">웹에서 보고 댓글 남기기</a></p>${pixel}`;
 }
 
 export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; html: string; unsubscribeUrl: string } {
@@ -69,7 +74,7 @@ export function buildEmail(posts: Post[], sub: Subscriber): { subject: string; h
   const html = `<!doctype html><html lang="ko"><body style="margin:0;background:#ffffff;">
 <div style="max-width:600px;margin:0 auto;padding:28px 20px;font-family:${FONT};color:#15181e;">
   <p style="font-size:13px;font-weight:700;color:#7a5200;margin:0 0 14px;">${escapeHtml(BRAND)} · ${escapeHtml(date)}</p>
-  ${posts.map(postHtml).join('<hr style="border:0;border-top:1px solid #e1e4e9;margin:8px 0 32px;">')}
+  ${posts.map((p) => postHtml(p, sub.id)).join('<hr style="border:0;border-top:1px solid #e1e4e9;margin:8px 0 32px;">')}
   <p style="font-size:12px;line-height:1.6;color:#8a919c;margin:0;border-top:1px solid #e1e4e9;padding-top:16px;">
     이 메일은 ${escapeHtml(BRAND)}를 구독한 ${escapeHtml(sub.email)}로 보냈어요.<br>
     더 받고 싶지 않으면 <a href="${unsubscribeUrl}" style="color:#5a6270;">구독 해지</a>를 눌러주세요.
@@ -139,7 +144,11 @@ export async function sendBatch(posts: Post[], subs: Subscriber[]): Promise<{ se
       };
     });
     const r = await resendPost("/emails/batch", payload, await keyOf([postKey, ...chunk.map((s) => s.id)]));
-    if (r.ok) sent += chunk.length;
+    if (r.ok) {
+      sent += chunk.length;
+      // 누구에게 어떤 글을 보냈는지 기록 (관리자 → 메일 성과)
+      await recordEmailEvents(chunk.flatMap((s) => posts.map((p) => ({ post_id: p.id, subscriber_id: s.id, kind: "sent" as const }))));
+    }
     else { failed += chunk.length; errors.push(r.error); }
   }
   return { sent, failed, errors };

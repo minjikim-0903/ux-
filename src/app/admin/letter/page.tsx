@@ -3,7 +3,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { formatIssueDate } from "@/lib/letter/dates";
 import { SEND_TEXT, STATUS_TEXT } from "@/lib/letter/labels";
-import { listPosts, recentComments, type Post } from "@/lib/letter/repo";
+import { emailStats, listPosts, recentComments, returningVisitors, type Post } from "@/lib/letter/repo";
 import { CommentDelete } from "./comment-delete";
 import { releaseStuck } from "@/lib/letter/watchdog";
 import { BRAND } from "@/lib/letter/brand";
@@ -36,13 +36,15 @@ function Stat({ label, value, hint, warn }: { label: string; value: number | str
 export default async function LetterAdmin() {
   const errors: string[] = [];
   await releaseStuck().catch(() => {});
-  const [overview, posts, comments] = await Promise.all([
+  const [overview, posts, comments, mail, returning] = await Promise.all([
     supabaseAdmin().rpc("letter_overview").then((r) => {
       if (r.error) errors.push(r.error.message);
       return (r.data ?? null) as Overview | null;
     }),
     listPosts().catch((e: Error) => { errors.push(e.message); return [] as Post[]; }),
     recentComments().catch(() => null),
+    emailStats().catch(() => null),
+    returningVisitors(30),
   ]);
   const o = overview;
   const maxViews = Math.max(1, ...(o?.daily.map((d) => d.views) ?? [0]));
@@ -141,6 +143,37 @@ export default async function LetterAdmin() {
                       : p.status === "published" || p.send_status !== "pending" ? `${SEND_TEXT[p.send_status]}${p.sent_count != null ? ` · ${p.sent_count}명` : ""}` : "—"}</td>
                   </tr>
                 ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="admin-card">
+        <h2>메일 성과 · 다시 온 사람</h2>
+        <p className="hint">열어봄은 메일 속 보이지 않는 그림으로 세요. 애플 메일은 미리 열어두기도 하고 그림을 막는 메일 앱도 있어서 실제와 조금 다를 수 있어요. 숫자는 모두 중복 없이 사람 기준이에요.</p>
+        <div className="admin-stats">
+          <Stat label="두 편 이상 열어본 구독자" value={mail?.repeatOpeners ?? 0} hint={`메일을 한 번이라도 연 구독자 ${mail?.openers ?? 0}명 중`} />
+          <Stat label="다시 온 방문자 (30일)" value={returning?.returning ?? 0} hint={`서로 다른 날 2번 이상 · 전체 ${returning?.visitors ?? 0}명 중${returning && returning.visitors > 0 ? ` (${Math.round((returning.returning / returning.visitors) * 100)}%)` : ""}`} />
+        </div>
+        {!mail || mail.posts.length === 0 ? (
+          <p className="hint">아직 구독자에게 보낸 메일이 없어요. 9시 발송이 되면 여기에 쌓여요.</p>
+        ) : (
+          <div className="admin-scroll">
+            <table className="admin-table">
+              <thead><tr><th>글</th><th>보냄</th><th>열어봄</th><th>열람률</th><th>링크 누름</th><th>클릭률</th></tr></thead>
+              <tbody>
+                {mail.posts.map((m) => {
+                  const p = posts.find((x) => x.id === m.post_id);
+                  const rate = (n: number) => (m.sent > 0 ? `${Math.round((n / m.sent) * 100)}%` : "—");
+                  return (
+                    <tr key={m.post_id}>
+                      <td><Link href={`/admin/letter/${m.post_id}`}>{(p?.title ?? "(지운 글)").replace(/\n/g, " ")}</Link></td>
+                      <td className="mono">{m.sent}</td><td className="mono">{m.opened}</td><td className="mono">{rate(m.opened)}</td>
+                      <td className="mono">{m.clicked}</td><td className="mono">{rate(m.clicked)}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
