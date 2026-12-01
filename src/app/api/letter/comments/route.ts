@@ -5,13 +5,13 @@ import { ipOf, previewLimited } from "@/lib/limits";
 import { BRAND } from "@/lib/letter/brand";
 import { notifySlack } from "@/lib/letter/notify";
 import { addComment, getPublished, listComments } from "@/lib/letter/repo";
+import { LINK } from "@/lib/letter/comment-rules";
 
 // 댓글 보기(GET ?post=글ID) · 남기기(POST).
 // 닉네임과 내용만 받아요. 링크가 들어간 댓글은 스팸이 많아서 받지 않아요.
 // website 칸은 사람 눈에 안 보이는 봇 함정이에요. 채워져 있으면 성공한 척하고 저장하지 않아요.
 
 const UUID = z.string().uuid();
-const LINK = /(https?:\/\/|www\.|\.(com|net|kr|io|co|me|ly)\b)/i;
 
 const Body = z.object({
   postId: UUID,
@@ -46,9 +46,9 @@ export async function POST(req: Request) {
   try {
     const post = await getPublished(postId);
     if (!post) return NextResponse.json({ error: "글을 찾을 수 없어요." }, { status: 404 });
-    const comment = await addComment(postId, nickname, body);
+    const { comment, token } = await addComment(postId, nickname, body);
     await notifySlack(`[${BRAND} 댓글] "${post.title ?? ""}"에 ${nickname}: ${body.slice(0, 120)}`).catch(() => {});
-    return NextResponse.json({ ok: true, comment });
+    return NextResponse.json({ ok: true, comment, token });
   } catch (e) {
     console.error("[letter] 댓글 실패:", (e as Error).message);
     return NextResponse.json({ error: "댓글을 남기지 못했어요. 잠시 후 다시 시도해주세요." }, { status: 500 });

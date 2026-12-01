@@ -3,7 +3,7 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { formatIssueDate } from "@/lib/letter/dates";
 import { SEND_TEXT, STATUS_TEXT } from "@/lib/letter/labels";
-import { emailStats, listPosts, recentComments, returningVisitors, type Post } from "@/lib/letter/repo";
+import { emailStats, engagementStats, listPosts, postViewCount, recentComments, returningVisitors, type Post } from "@/lib/letter/repo";
 import { CommentDelete } from "./comment-delete";
 import { releaseStuck } from "@/lib/letter/watchdog";
 import { BRAND } from "@/lib/letter/brand";
@@ -36,7 +36,7 @@ function Stat({ label, value, hint, warn }: { label: string; value: number | str
 export default async function LetterAdmin() {
   const errors: string[] = [];
   await releaseStuck().catch(() => {});
-  const [overview, posts, comments, mail, returning] = await Promise.all([
+  const [overview, posts, comments, mail, returning, engage] = await Promise.all([
     supabaseAdmin().rpc("letter_overview").then((r) => {
       if (r.error) errors.push(r.error.message);
       return (r.data ?? null) as Overview | null;
@@ -45,6 +45,7 @@ export default async function LetterAdmin() {
     recentComments().catch(() => null),
     emailStats().catch(() => null),
     returningVisitors(30),
+    engagementStats().catch(() => null),
   ]);
   const o = overview;
   const maxViews = Math.max(1, ...(o?.daily.map((d) => d.views) ?? [0]));
@@ -150,6 +151,12 @@ export default async function LetterAdmin() {
       </section>
 
       <section className="admin-card">
+        <h2>반응 · 공유</h2>
+        <p className="hint">조회는 브라우저에서 실제로 연 것만 세요 (AI·봇 제외). 공유로 들어옴은 공유 링크(utm_source=share)로 들어온 방문이에요.</p>
+        <EngagementTable posts={posts.filter((p) => p.status === "published")} engage={engage} />
+      </section>
+
+      <section className="admin-card">
         <h2>메일 성과 · 다시 온 사람</h2>
         <p className="hint">열어봄은 메일 속 보이지 않는 그림으로 세요. 애플 메일은 미리 열어두기도 하고 그림을 막는 메일 앱도 있어서 실제와 조금 다를 수 있어요. 숫자는 모두 중복 없이 사람 기준이에요.</p>
         <div className="admin-stats">
@@ -208,5 +215,36 @@ export default async function LetterAdmin() {
         )}
       </section>
     </main>
+  );
+}
+
+const CHANNEL_TEXT: Record<string, string> = { native: "휴대폰 공유", copy: "링크 복사" };
+
+/** 글별 조회·좋아요·아쉬워요·공유 누름·공유로 들어옴. */
+async function EngagementTable({ posts, engage }: { posts: Post[]; engage: Awaited<ReturnType<typeof engagementStats>> | null }) {
+  if (!posts.length) return <p className="hint">발행된 글이 없어요.</p>;
+  const views = await Promise.all(posts.map((p) => postViewCount(p.id)));
+  return (
+    <div className="admin-scroll">
+      <table className="admin-table">
+        <thead><tr><th>글</th><th>조회</th><th>좋아요</th><th>아쉬워요</th><th>공유 누름</th><th>공유로 들어옴</th></tr></thead>
+        <tbody>
+          {posts.map((p, i) => {
+            const e = engage?.find((x) => x.post_id === p.id);
+            const ch = e ? Object.entries(e.channels).map(([k, n]) => `${CHANNEL_TEXT[k] ?? k} ${n}`).join(" · ") : "";
+            return (
+              <tr key={p.id}>
+                <td><Link href={`/admin/letter/${p.id}`}>{(p.title ?? "(제목 없음)").replace(/\n/g, " ")}</Link></td>
+                <td className="mono">{views[i] ?? "—"}</td>
+                <td className="mono">{e?.like ?? 0}</td>
+                <td className="mono">{e?.meh ?? 0}</td>
+                <td className="mono">{e?.shares ?? 0}</td>
+                <td className="mono">{e?.shareVisits ?? 0}{ch ? <span className="hint"> ({ch})</span> : null}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }

@@ -13,6 +13,7 @@ import { SubscribeForm } from "../subscribe-form";
 import { Comments } from "../comments";
 import { SubscribePopup } from "../subscribe-popup";
 import { LetterIntro } from "../letter-intro";
+import { PostActions } from "../post-actions";
 import { BRAND, SIGNOFF } from "@/lib/letter/brand";
 
 export const revalidate = 300;
@@ -98,6 +99,7 @@ export default async function LetterIssue({ params }: Props) {
           </section>
         )}
       </article>
+      <PostActions postId={post.id} title={oneLine(post.title)} />
       <Comments postId={post.id} />
       <SubscribePopup />
       <section className="wl-cta">

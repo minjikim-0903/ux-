@@ -239,21 +239,46 @@ export async function publicStats(today: string): Promise<PublicStats | null> {
 
 // ── 댓글 ───────────────────────────────────────────────────
 const COMMENTS = "letter_comments";
-export type Comment = { id: string; post_id: string; nickname: string; body: string; hidden: boolean; created_at: string };
+export type Comment = { id: string; post_id: string; nickname: string; body: string; hidden: boolean; created_at: string; updated_at?: string | null };
+export type PublicComment = Pick<Comment, "id" | "nickname" | "body" | "created_at" | "updated_at">;
+
+/** 작성자 열쇠의 해시 (DB에는 열쇠 자체를 저장하지 않아요). */
+async function hashToken(token: string): Promise<string> {
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+  return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, "0")).join("");
+}
 
 /** 글에 달린 보이는 댓글 (오래된 순). */
-export async function listComments(postId: string): Promise<Pick<Comment, "id" | "nickname" | "body" | "created_at">[]> {
-  const { data, error } = await supabaseAdmin().from(COMMENTS).select("id, nickname, body, created_at")
+export async function listComments(postId: string): Promise<PublicComment[]> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).select("id, nickname, body, created_at, updated_at")
     .eq("post_id", postId).eq("hidden", false).order("created_at").limit(300);
   if (error) fail("댓글을 불러오지 못했어요", error);
   return data ?? [];
 }
 
-export async function addComment(postId: string, nickname: string, body: string): Promise<Pick<Comment, "id" | "nickname" | "body" | "created_at">> {
-  const { data, error } = await supabaseAdmin().from(COMMENTS).insert({ post_id: postId, nickname, body })
-    .select("id, nickname, body, created_at").single();
+/** 댓글을 남기고, 작성자 열쇠(token)를 돌려줘요. 열쇠는 그 브라우저에만 저장돼요. */
+export async function addComment(postId: string, nickname: string, body: string): Promise<{ comment: PublicComment; token: string }> {
+  const token = `${crypto.randomUUID()}${crypto.randomUUID()}`.replace(/-/g, "");
+  const { data, error } = await supabaseAdmin().from(COMMENTS).insert({ post_id: postId, nickname, body, edit_token_hash: await hashToken(token) })
+    .select("id, nickname, body, created_at, updated_at").single();
   if (error) fail("댓글을 남기지 못했어요", error);
+  return { comment: data, token };
+}
+
+/** 작성자 열쇠가 맞을 때만 고쳐요. 맞지 않으면 null. */
+export async function editOwnComment(id: string, token: string, body: string): Promise<PublicComment | null> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).update({ body, updated_at: new Date().toISOString() })
+    .eq("id", id).eq("edit_token_hash", await hashToken(token)).select("id, nickname, body, created_at, updated_at").maybeSingle();
+  if (error) fail("댓글을 고치지 못했어요", error);
   return data;
+}
+
+/** 작성자 열쇠가 맞을 때만 지워요. */
+export async function deleteOwnComment(id: string, token: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin().from(COMMENTS).delete()
+    .eq("id", id).eq("edit_token_hash", await hashToken(token)).select("id");
+  if (error) fail("댓글을 지우지 못했어요", error);
+  return (data ?? []).length > 0;
 }
 
 /** 관리자: 최근 댓글 (숨긴 것 포함) + 글 제목. */
@@ -334,4 +359,54 @@ export async function returningVisitors(days = 30): Promise<{ visitors: number; 
     const s = daysBy.get(r.visitor_id) ?? new Set<string>(); s.add(d); daysBy.set(r.visitor_id, s);
   }
   return { visitors: daysBy.size, returning: [...daysBy.values()].filter((s) => s.size >= 2).length };
+}
+
+// ── 반응(좋아요·아쉬워요) · 공유 ───────────────────────────
+export type ReactionKind = "like" | "meh";
+export type ReactionCounts = { like: number; meh: number; mine: ReactionKind | null };
+
+export async function reactionCounts(postId: string, visitorId: string | null): Promise<ReactionCounts> {
+  const { data, error } = await supabaseAdmin().from("letter_reactions").select("kind, visitor_id").eq("post_id", postId).limit(100000);
+  if (error) fail("반응을 불러오지 못했어요", error);
+  const rows = (data ?? []) as { kind: ReactionKind; visitor_id: string }[];
+  return {
+    like: rows.filter((r) => r.kind === "like").length,
+    meh: rows.filter((r) => r.kind === "meh").length,
+    mine: rows.find((r) => r.visitor_id === visitorId)?.kind ?? null,
+  };
+}
+
+/** 반응 남기기·바꾸기(kind) 또는 취소(null). */
+export async function setReaction(postId: string, visitorId: string, kind: ReactionKind | null): Promise<void> {
+  const sb = supabaseAdmin().from("letter_reactions");
+  const { error } = kind
+    ? await sb.upsert({ post_id: postId, visitor_id: visitorId, kind, created_at: new Date().toISOString() }, { onConflict: "post_id,visitor_id" })
+    : await sb.delete().eq("post_id", postId).eq("visitor_id", visitorId);
+  if (error) fail("반응을 저장하지 못했어요", error);
+}
+
+export async function recordShare(row: { post_id: string; kind: "share" | "visit"; channel: string | null; visitor_id: string | null }): Promise<void> {
+  const { error } = await supabaseAdmin().from("letter_share_events").insert(row);
+  if (error) console.error("[letter] 공유 기록 실패:", error.message);
+}
+
+export type EngagementStat = { post_id: string; like: number; meh: number; shares: number; shareVisits: number; channels: Record<string, number> };
+
+/** 관리자: 글별 좋아요·아쉬워요·공유 누름·공유로 들어온 방문(채널별). */
+export async function engagementStats(): Promise<EngagementStat[]> {
+  const [r, s] = await Promise.all([
+    supabaseAdmin().from("letter_reactions").select("post_id, kind").limit(100000),
+    supabaseAdmin().from("letter_share_events").select("post_id, kind, channel").limit(100000),
+  ]);
+  if (r.error) fail("반응을 불러오지 못했어요", r.error);
+  if (s.error) fail("공유 기록을 불러오지 못했어요", s.error);
+  const per = new Map<string, EngagementStat>();
+  const get = (id: string) => per.get(id) ?? (per.set(id, { post_id: id, like: 0, meh: 0, shares: 0, shareVisits: 0, channels: {} }), per.get(id)!);
+  for (const x of (r.data ?? []) as { post_id: string; kind: ReactionKind }[]) get(x.post_id)[x.kind]++;
+  for (const x of (s.data ?? []) as { post_id: string; kind: "share" | "visit"; channel: string | null }[]) {
+    const g = get(x.post_id);
+    if (x.kind === "share") g.shares++;
+    else { g.shareVisits++; const c = x.channel ?? "기타"; g.channels[c] = (g.channels[c] ?? 0) + 1; }
+  }
+  return [...per.values()];
 }

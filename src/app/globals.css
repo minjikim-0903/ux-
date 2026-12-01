@@ -656,3 +656,25 @@ html[data-intro="off"] .letter-intro { display: none; }
 .wl-cta { background: #f6efe6; border-color: #ead9c6; }
 .wl-cta .wl-sub { width: 100%; align-items: stretch; }
 .wl-cta .wl-consent, .wl-popup .wl-consent { justify-content: flex-start; text-align: left; padding-left: 2px; }
+
+/* 내 댓글 고치기·지우기 */
+.wl-comment-own { float: right; display: inline-flex; gap: 10px; }
+.wl-comment-own .link-btn { font-size: 12px; }
+.wl-comment-edit { display: flex; flex-direction: column; gap: 8px; }
+.wl-comment-edit textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; line-height: 1.6; background: var(--surface); color: var(--ink); }
+.wl-comment-edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.wl-comment-edit-actions .btn { padding: 8px 14px; border-radius: 10px; font-size: 13px; }
+
+/* 글 아래 반응·공유 */
+.wl-actions-bar { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 16px; border-top: 1px solid var(--line); }
+.wl-actions-q { margin: 0; font-size: 15px; font-weight: 700; }
+.wl-actions-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.wl-react { display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; transition: border-color .15s, background .15s; }
+.wl-react b { font-weight: 700; }
+.wl-react:hover:not(:disabled) { border-color: #d9940c; }
+.wl-react.on { background: #fdf3df; border-color: #d9940c; color: #7a5200; }
+.wl-react:disabled { opacity: .6; cursor: default; }
+.wl-react:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wl-share { background: #3b2a20; border-color: #3b2a20; color: #ffffff; }
+.wl-share:hover { border-color: #3b2a20 !important; opacity: .9; }
+.wl-actions-toast { margin: 0; font-size: 13px; color: var(--lo); }
