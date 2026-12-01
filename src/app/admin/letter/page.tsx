@@ -3,7 +3,8 @@ import Link from "next/link";
 import { supabaseAdmin } from "@/lib/supabase/server";
 import { formatIssueDate } from "@/lib/letter/dates";
 import { SEND_TEXT, STATUS_TEXT } from "@/lib/letter/labels";
-import { emailStats, engagementStats, listPosts, postViewCount, recentComments, returningVisitors, type Post } from "@/lib/letter/repo";
+import { emailStats, engagementStats, listPosts, postViewCount, recentComments, returningVisitors, trafficSources, type Post } from "@/lib/letter/repo";
+import { AI_SOURCES, SOURCE_LABEL } from "@/lib/traffic-source";
 import { CommentDelete } from "./comment-delete";
 import { releaseStuck } from "@/lib/letter/watchdog";
 import { BRAND } from "@/lib/letter/brand";
@@ -36,7 +37,7 @@ function Stat({ label, value, hint, warn }: { label: string; value: number | str
 export default async function LetterAdmin() {
   const errors: string[] = [];
   await releaseStuck().catch(() => {});
-  const [overview, posts, comments, mail, returning, engage] = await Promise.all([
+  const [overview, posts, comments, mail, returning, engage, sources] = await Promise.all([
     supabaseAdmin().rpc("letter_overview").then((r) => {
       if (r.error) errors.push(r.error.message);
       return (r.data ?? null) as Overview | null;
@@ -46,6 +47,7 @@ export default async function LetterAdmin() {
     emailStats().catch(() => null),
     returningVisitors(30),
     engagementStats().catch(() => null),
+    trafficSources(30),
   ]);
   const o = overview;
   const maxViews = Math.max(1, ...(o?.daily.map((d) => d.views) ?? [0]));
@@ -148,6 +150,36 @@ export default async function LetterAdmin() {
             </table>
           </div>
         )}
+      </section>
+
+      <section className="admin-card">
+        <h2>유입 경로 (30일)</h2>
+        <p className="hint">사람이 처음 들어온 곳이에요 (봇 제외). AI 검색은 ChatGPT·Perplexity·Claude·Gemini 등의 답변 속 링크를 눌러 들어온 사람이에요. 기록은 2026-12-01부터 쌓여요.</p>
+        {(() => {
+          const aiSet = new Set<string>(AI_SOURCES);
+          const ai = (sources ?? []).filter((s) => aiSet.has(s.source));
+          const aiPeople = ai.reduce((n, s) => n + s.visitors, 0);
+          return (
+            <>
+              <div className="admin-stats">
+                <Stat label="AI 검색으로 들어온 사람" value={aiPeople} hint={ai.length ? ai.map((s) => `${SOURCE_LABEL[s.source] ?? s.source} ${s.visitors}`).join(" · ") : "아직 없어요"} />
+              </div>
+              {!sources || sources.length === 0 ? <p className="hint">아직 기록이 없어요.</p> : (
+                <div className="admin-scroll">
+                  <table className="admin-table">
+                    <thead><tr><th>어디서</th><th>사람</th><th>들어온 횟수</th></tr></thead>
+                    <tbody>{sources.map((s) => (
+                      <tr key={s.source}>
+                        <td>{SOURCE_LABEL[s.source] ?? s.source}{aiSet.has(s.source) && <span className="wl-badge published" style={{ marginLeft: 6 }}>AI</span>}</td>
+                        <td className="mono">{s.visitors}</td><td className="mono">{s.visits}</td>
+                      </tr>
+                    ))}</tbody>
+                  </table>
+                </div>
+              )}
+            </>
+          );
+        })()}
       </section>
 
       <section className="admin-card">

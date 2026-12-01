@@ -16,6 +16,17 @@ function visitorId(): string {
   }
 }
 
+let sentEntry = false;
+/** 이 탭에서 처음 연 페이지일 때만 유입 정보(리퍼러 사이트 이름, utm_source, 메일에서 왔는지)를 줘요. */
+function entryInfo(): { entry?: true; referrer_host?: string; utm_source?: string; from?: string } {
+  if (sentEntry) return {};
+  sentEntry = true;
+  const q = new URLSearchParams(location.search);
+  let host = "";
+  try { host = document.referrer ? new URL(document.referrer).hostname : ""; } catch { /* 넘어가요 */ }
+  return { entry: true, referrer_host: host || undefined, utm_source: q.get("utm_source") ?? undefined, from: q.get("from") ?? undefined };
+}
+
 /** 페이지를 열 때마다 조회수 1을 남겨요. /admin은 세지 않아요. layout.tsx에 한 번만 둬요. */
 export function ViewTracker() {
   const path = usePathname();
@@ -26,7 +37,8 @@ export function ViewTracker() {
     fetch("/api/view", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ path, visitor_id: visitorId() }),
+      // 유입 경로: 처음 들어온 페이지에서만 이전 사이트(리퍼러)와 utm_source를 같이 보내요 (사이트 이름만 써요).
+      body: JSON.stringify({ path, visitor_id: visitorId(), ...entryInfo() }),
       keepalive: true,
     }).catch(() => {});
   }, [path]);

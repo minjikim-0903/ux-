@@ -410,3 +410,18 @@ export async function engagementStats(): Promise<EngagementStat[]> {
   }
   return [...per.values()];
 }
+
+/** 최근 N일 유입 경로별 방문자(중복 없이)와 들어온 횟수. 뉴스레터 화면만 (UX 진단 제외). */
+export async function trafficSources(days = 30): Promise<{ source: string; visitors: number; visits: number }[] | null> {
+  const since = new Date(Date.now() - days * 86400_000).toISOString();
+  const { data, error } = await supabaseAdmin().from("page_views").select("source, visitor_id, path")
+    .not("source", "is", null).gte("created_at", since).limit(100000);
+  if (error) { console.error("[letter] 유입 경로 실패:", error.message); return null; }
+  const per = new Map<string, { v: Set<string>; n: number }>();
+  for (const r of (data ?? []) as { source: string; visitor_id: string; path: string }[]) {
+    if (r.path.startsWith("/ux") || r.path.startsWith("/r/")) continue;
+    const cur = per.get(r.source) ?? { v: new Set<string>(), n: 0 };
+    cur.v.add(r.visitor_id); cur.n++; per.set(r.source, cur);
+  }
+  return [...per.entries()].map(([source, x]) => ({ source, visitors: x.v.size, visits: x.n })).sort((a, b) => b.visitors - a.visitors);
+}

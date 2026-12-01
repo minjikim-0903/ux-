@@ -10,7 +10,7 @@ type Ev = { kind: string; path: string | null; detail: string | null; user_agent
 const KIND: Record<string, { label: string; blocked: boolean; hint: string }> = {
   geo_block: { label: "중국 접속 차단", blocked: true, hint: "중국(CN)에서 들어온 접속" },
   cn_bot: { label: "중국 봇 차단", blocked: true, hint: "Bytespider, Baidu 등" },
-  ai_train: { label: "AI 학습 봇 차단", blocked: true, hint: "GPTBot, ClaudeBot, CCBot 등" },
+  ai_train: { label: "AI 학습 봇 방문", blocked: false, hint: "GPTBot, ClaudeBot, CCBot 등 (허용)" },
   scraper: { label: "수집 도구 차단", blocked: true, hint: "python, curl, 헤드리스 브라우저 등" },
   ai_search: { label: "AI 검색 봇 방문", blocked: false, hint: "ChatGPT·Perplexity·Claude 검색 (허용, GEO)" },
   rate_limit: { label: "횟수 제한 걸림", blocked: true, hint: "구독·댓글을 너무 자주 보냄" },
@@ -57,7 +57,7 @@ export default async function SecurityAdmin() {
       <div className="wl-admin-head">
         <div>
           <h1>보안</h1>
-          <p className="hint">지난 7일 동안의 AI·의심 접속이에요. 중국 접속, AI 학습 봇, 중국 봇, 수집 도구는 막고, AI 검색 봇은 GEO를 위해 허용하면서 기록해요.</p>
+          <p className="hint">지난 7일 동안의 AI·의심 접속이에요. 중국 접속, 중국 봇, 수집 도구는 막고, AI 검색·학습 봇은 GEO를 위해 허용하면서 기록해요.</p>
         </div>
       </div>
       {error && <p className="error">기록을 불러오지 못했어요: {error.message}</p>}
