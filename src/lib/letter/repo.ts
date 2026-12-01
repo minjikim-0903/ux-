@@ -22,6 +22,7 @@ export type Post = {
   body: string | null;
   title: string | null;
   meta_description: string | null;
+  key_points: string[];
   summary: string | null;
   cover: Cover | null;
   sources: Source[];
@@ -36,7 +37,7 @@ export type Post = {
 };
 
 export type PostInput = Partial<Pick<Post,
-  "input_mode" | "status" | "topic" | "story" | "body" | "title" | "meta_description" | "summary" | "cover" | "sources" | "videos" |
+  "input_mode" | "status" | "topic" | "story" | "body" | "title" | "meta_description" | "key_points" | "summary" | "cover" | "sources" | "videos" |
   "publish_date" | "is_scheduled" | "send_status" | "sent_at" | "sent_count" | "attempts" | "pipeline_log">>;
 
 /** AI 작성·검수(processing)나 발송(sending)이 이 시간보다 오래 멈춰 있으면 죽은 것으로 봐요. */

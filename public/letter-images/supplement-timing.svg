@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 1000" role="img" aria-labelledby="t d">
+  <title id="t">보충제, 언제 먹을까? 타이밍 한눈에</title>
+  <desc id="d">운동 약 1시간 전 부스터, 운동 중 물과 전해질, 운동 직후 단백질 쉐이크와 크레아틴, 자기 전 카제인. 크레아틴과 베타알라닌은 매일 꾸준히. BCAA는 단백질을 충분히 먹으면 필요한지부터 따져보기. 기준: 국제스포츠영양학회(ISSN).</desc>
+  <style>
+    text { font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; fill: #3b2a20; }
+    .h1 { font-size: 30px; font-weight: 800; }
+    .src { font-size: 15px; fill: #8a7262; }
+    .phase { font-size: 22px; font-weight: 800; }
+    .name { font-size: 21px; font-weight: 800; }
+    .sub { font-size: 17px; fill: #6b5547; }
+    .note { font-size: 17px; fill: #6b5547; }
+    .white { fill: #ffffff; }
+  </style>
+
+  <rect width="600" height="1000" rx="28" fill="#fffaf3"/>
+  <text x="40" y="66" class="h1">보충제, 언제 먹을까?</text>
+  <text x="40" y="96" class="src">기준: 국제스포츠영양학회(ISSN) 공식 입장문</text>
+
+  <!-- 세로 타임라인 -->
+  <line x1="62" y1="150" x2="62" y2="770" stroke="#ead9c6" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- 1. 운동 약 1시간 전 -->
+  <circle cx="62" cy="150" r="16" fill="#e07a55"/><text x="62" y="156" class="white" font-size="16" font-weight="800" text-anchor="middle">1</text>
+  <text x="96" y="158" class="phase">운동 약 1시간 전</text>
+  <rect x="96" y="176" width="464" height="76" rx="16" fill="#fde8d7"/>
+  <text x="118" y="208" class="name">부스터 (카페인)</text>
+  <text x="118" y="236" class="sub">체중 1kg당 3~6mg · 커피와 합쳐서 계산</text>
+
+  <!-- 2. 운동 중 -->
+  <circle cx="62" cy="310" r="16" fill="#6aa0c9"/><text x="62" y="316" class="white" font-size="16" font-weight="800" text-anchor="middle">2</text>
+  <text x="96" y="318" class="phase">운동 중</text>
+  <rect x="96" y="336" width="464" height="76" rx="16" fill="#e3eef7"/>
+  <text x="118" y="368" class="name">물 · 전해질 음료</text>
+  <text x="118" y="396" class="sub">대부분 물로 충분 · 긴 운동, 더운 날엔 전해질</text>
+
+  <!-- 3. 운동 직후 -->
+  <circle cx="62" cy="470" r="16" fill="#6aa84f"/><text x="62" y="476" class="white" font-size="16" font-weight="800" text-anchor="middle">3</text>
+  <text x="96" y="478" class="phase">운동 직후</text>
+  <rect x="96" y="496" width="464" height="76" rx="16" fill="#e5f1df"/>
+  <text x="118" y="528" class="name">단백질 쉐이크</text>
+  <text x="118" y="556" class="sub">20~40g씩, 하루 3~4시간 간격으로 나눠서</text>
+  <rect x="96" y="582" width="464" height="76" rx="16" fill="#e5f1df"/>
+  <text x="118" y="614" class="name">크레아틴</text>
+  <text x="118" y="642" class="sub">하루 3~5g · 운동 후 식사와 함께</text>
+
+  <!-- 4. 자기 전 -->
+  <circle cx="62" cy="716" r="16" fill="#9a7bc4"/><text x="62" y="722" class="white" font-size="16" font-weight="800" text-anchor="middle">4</text>
+  <text x="96" y="724" class="phase">자기 전</text>
+  <rect x="96" y="742" width="464" height="76" rx="16" fill="#efe8f7"/>
+  <text x="118" y="774" class="name">카제인</text>
+  <text x="118" y="802" class="sub">30~40g · 천천히 소화되는 단백질</text>
+
+  <!-- 매일 꾸준히 -->
+  <rect x="40" y="846" width="520" height="84" rx="16" fill="#3b2a20"/>
+  <text x="62" y="880" class="name" style="fill:#fff6ea">매일 꾸준히 (시간보다 꾸준함)</text>
+  <text x="62" y="910" class="sub" style="fill:#ead9c6">크레아틴 3~5g · 베타알라닌 4~6g, 2~4주 이상</text>
+
+  <text x="40" y="966" class="note">BCAA: 단백질을 충분히 먹고 있다면 필요한지부터 따져보기</text>
+</svg>

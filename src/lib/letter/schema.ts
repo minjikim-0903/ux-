@@ -21,6 +21,7 @@ export const FinishSchema = z.object({
   title: z.string(),
   meta_description: z.string(),
   summary: z.string(),
+  key_points: z.array(z.string()),
   cover: z.object({ emoji: z.string(), from: Hex, to: Hex }),
 });
 
@@ -39,4 +40,14 @@ export function safeCover(c: Partial<Cover> | null | undefined): Cover {
     from: typeof c?.from === "string" && HEX.test(c.from) ? c.from : DEFAULT_COVER.from,
     to: typeof c?.to === "string" && HEX.test(c.to) ? c.to : DEFAULT_COVER.to,
   };
+}
+
+/** 한눈에 요약: 빈 줄을 빼고, 줄 앞 기호를 지우고, 최대 5줄 · 줄당 120자로 맞춰요. */
+export function cleanKeyPoints(points: unknown): string[] {
+  if (!Array.isArray(points)) return [];
+  return points
+    .filter((p): p is string => typeof p === "string")
+    .map((p) => p.replace(/^[\s\-•·*\d.)]+/, "").trim().slice(0, 120))
+    .filter(Boolean)
+    .slice(0, 5);
 }

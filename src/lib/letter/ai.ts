@@ -60,6 +60,7 @@ function mock(key: PromptKey, user: string): unknown {
       return {
         title: "자기 전 30분, 휴대폰 내려놓기",
         meta_description: "자기 전 30분 휴대폰을 내려놓고 잠을 챙기는 작은 습관을 알려드려요.",
+        key_points: ["자기 전 30분은 휴대폰을 멀리 두는 게 좋아요.", "조명을 낮추면 몸이 쉴 준비를 해요.", "충전기를 침대에서 먼 곳에 두면 지키기 쉬워요."],
         summary: "일찍 누워도 피곤하다면 잠들기 전 30분을 바꿔보세요. 화면 대신 조명을 낮추는 것부터예요.",
         cover: { emoji: "🌙", from: "#efe6f7", to: "#dfeaf3" },
       };

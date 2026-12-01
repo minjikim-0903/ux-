@@ -207,6 +207,9 @@ export function Editor({ post }: { post: Post | null }) {
           <h2 className="label">발행될 내용</h2>
           <h3>{post.title}</h3>
           {post.summary && <p className="wl-summary">{post.summary}</p>}
+          {post.key_points?.length > 0 && (
+            <ul className="wl-meta">{post.key_points.map((k, i) => <li key={i}>한눈에 요약: {k}</li>)}</ul>
+          )}
           {post.meta_description && <p className="wl-meta">메타 설명: {post.meta_description}</p>}
           <div className="wl-body" dangerouslySetInnerHTML={{ __html: bodyToHtml(post.body ?? "") }} />
           {cleanSources(post.sources).length > 0 && (

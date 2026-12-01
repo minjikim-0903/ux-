@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { bodyToHtml, cleanSources } from "@/lib/letter/body";
 import { formatIssueDate } from "@/lib/letter/dates";
 import { getPublished } from "@/lib/letter/repo";
+import { cleanKeyPoints } from "@/lib/letter/schema";
+import { siteUrl } from "@/lib/letter/email";
 import { Cover } from "../cover";
 import { SubscribeForm } from "../subscribe-form";
 import { Comments } from "../comments";
@@ -22,22 +24,54 @@ async function load(id: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await load((await params).id);
   if (!post) return { title: BRAND };
-  return { title: `${post.title} · ${BRAND}`, description: post.meta_description ?? post.summary ?? undefined };
+  const description = post.meta_description ?? post.summary ?? undefined;
+  return {
+    title: `${post.title} · ${BRAND}`,
+    description,
+    alternates: { canonical: `/letter/${post.id}` },
+    openGraph: { type: "article", siteName: BRAND, locale: "ko_KR", title: post.title ?? BRAND, description, publishedTime: post.publish_date ?? undefined },
+    twitter: { card: "summary", title: post.title ?? BRAND, description },
+  };
 }
 
 export default async function LetterIssue({ params }: Props) {
   const post = await load((await params).id);
   if (!post) notFound();
   const sources = cleanSources(post.sources);
+  const keyPoints = cleanKeyPoints(post.key_points);
+  // 검색엔진·AI 답변 서비스가 읽는 글 정보 (구조화 데이터). 화면에는 안 보여요.
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: post.title,
+    description: post.meta_description ?? post.summary ?? undefined,
+    abstract: keyPoints.length ? keyPoints.join(" ") : post.summary ?? undefined,
+    datePublished: post.publish_date ?? undefined,
+    dateModified: post.updated_at,
+    inLanguage: "ko-KR",
+    mainEntityOfPage: `${siteUrl()}/letter/${post.id}`,
+    author: { "@type": "Organization", name: BRAND },
+    publisher: { "@type": "Organization", name: BRAND },
+    citation: sources.map((s) => ({ "@type": "CreativeWork", name: s.title, url: s.url })),
+  };
 
   return (
     <main className="wl-wrap narrow">
+      {/* "<" 를 바꿔서 글 내용이 스크립트를 끝내지 못하게 해요 */}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Link href="/" className="link-btn back">← 모든 레터</Link>
       <article className="wl-article">
         <Cover cover={post.cover} large />
         {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}
         <h1>{post.title}</h1>
-        {post.summary && <p className="wl-article-summary">{post.summary}</p>}
+        {keyPoints.length > 0 ? (
+          <section className="wl-keypoints" aria-labelledby="keypoints-title">
+            <h2 id="keypoints-title">한눈에 요약</h2>
+            <ul>{keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
+          </section>
+        ) : (
+          post.summary && <p className="wl-article-summary">{post.summary}</p>
+        )}
         {/* bodyToHtml은 모든 글자를 이스케이프한 뒤 정해진 태그만 만들어요 */}
         <div className="wl-body" dangerouslySetInnerHTML={{ __html: bodyToHtml(post.body ?? "") }} />
         <p className="wl-signoff">{SIGNOFF}</p>

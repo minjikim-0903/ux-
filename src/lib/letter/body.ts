@@ -19,7 +19,12 @@ export type Block =
   | { type: "h2"; text: string }
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
-  | { type: "video"; id: string };
+  | { type: "video"; id: string }
+  | { type: "img"; src: string; alt: string };
+
+// 본문 그림: 한 줄에 ![설명](/letter-images/파일.svg) 처럼 써요.
+// 안전을 위해 우리 사이트 public/letter-images/ 에 있는 그림만 받아요 (외부 주소는 글자로 보여요).
+const IMG = /^!\[([^\]]{1,200})\]\((\/letter-images\/[a-z0-9][a-z0-9-]*\.(?:svg|png|jpe?g|webp))\)$/i;
 
 export function parseBody(body: string): Block[] {
   const blocks: Block[] = [];
@@ -32,7 +37,11 @@ export function parseBody(body: string): Block[] {
     const line = raw.trim();
     if (!line) { flushPara(); flushList(); continue; }
     const vid = youtubeId(line);
-    if (vid) {
+    const img = line.match(IMG);
+    if (img) {
+      flushPara(); flushList();
+      blocks.push({ type: "img", alt: img[1], src: img[2] });
+    } else if (vid) {
       flushPara(); flushList();
       blocks.push({ type: "video", id: vid });
     } else if (line.startsWith("## ") || line.startsWith("# ")) {
@@ -62,6 +71,12 @@ export function bodyToHtml(body: string, style?: EmailStyle): string {
     .map((b) => {
       if (b.type === "h2") return `<h2${attr(style?.h2)}>${inline(b.text)}</h2>`;
       if (b.type === "p") return `<p${attr(style?.p)}>${inline(b.text)}</p>`;
+      if (b.type === "img") {
+        // 메일에서는 사이트 전체 주소가 필요해요.
+        const src = style ? `${(process.env.SITE_URL ?? "").replace(/\/$/, "")}${b.src}` : b.src;
+        if (style) return `<p${attr(style.p)}><img src="${escapeHtml(src)}" alt="${escapeHtml(b.alt)}" width="560" style="max-width:100%;height:auto;border-radius:12px;"></p>`;
+        return `<figure class="wl-figure"><img src="${escapeHtml(src)}" alt="${escapeHtml(b.alt)}" loading="lazy"><figcaption>${escapeHtml(b.alt)}</figcaption></figure>`;
+      }
       if (b.type === "video") {
         const watch = `https://www.youtube.com/watch?v=${b.id}`;
         if (style) {

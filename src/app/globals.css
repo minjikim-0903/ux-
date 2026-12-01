@@ -534,3 +534,11 @@ input:disabled { cursor: not-allowed; }
 .wl-comment-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
 .admin-comment-body { white-space: pre-wrap; min-width: 240px; max-width: 420px; overflow-wrap: anywhere; }
 .admin-tab-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 11px; font-weight: 700; vertical-align: 1px; }
+/* 글 맨 위 "한눈에 요약" (검색엔진·AI 답변 서비스가 인용하기 좋게) */
+.wl-keypoints { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 14px; padding: 14px 18px; }
+.wl-keypoints h2 { font-size: 14px; font-weight: 800; color: var(--accent-ink); margin: 0 0 6px; }
+.wl-keypoints ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.6; }
+/* 본문 그림 */
+.wl-figure { margin: 8px 0 24px; }
+.wl-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #fffaf3; }
+.wl-figure figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); text-align: center; }

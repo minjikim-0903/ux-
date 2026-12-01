@@ -6,7 +6,7 @@ import {
   DbError, claimForProcessing, createPost, getAutoPost, isStale, recentTitles, updatePostIf, type LogEntry, type Post,
 } from "./repo";
 import type { Source, VideoRef } from "./body";
-import { DraftSchema, FinishSchema, ReviewSchema, TopicSchema, safeCover, type Finish } from "./schema";
+import { DraftSchema, FinishSchema, ReviewSchema, TopicSchema, cleanKeyPoints, safeCover, type Finish } from "./schema";
 import { BRAND } from "./brand";
 
 // 공통 발행 파이프라인. 수동(어드민)과 자동(크론)이 모두 이 함수 하나를 써요.
@@ -169,6 +169,7 @@ async function runPublishPipeline(start: Post, publishDate: string): Promise<Pip
       title: post.title?.trim() || finish.title.trim() || topic,
       meta_description: finish.meta_description,
       summary: finish.summary,
+      key_points: cleanKeyPoints(finish.key_points),
       cover: safeCover(finish.cover),
       sources: withVideoSources(post.sources ?? [], post.videos ?? []),
       publish_date: publishDate,
