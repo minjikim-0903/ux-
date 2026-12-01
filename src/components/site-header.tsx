@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { BRAND } from "@/lib/letter/brand";
 import { UX_IN_MENU } from "@/lib/ux-status";
 
-// 사이트 공통 헤더: 갓생스쿱 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
+// 사이트 공통 헤더: 갓생쿠키 로고 · 뉴스레터 | UX검증. 관리자 화면(/admin)에서는 숨겨요 (관리자 탭이 따로 있어요).
 const ALL_NAV = [
   { href: "/", label: "뉴스레터", badge: undefined as string | undefined, match: (p: string) => p === "/" || p.startsWith("/letter") },
   { href: "/ux", label: "UX검증", badge: "beta", match: (p: string) => p.startsWith("/ux") || p.startsWith("/r/") },

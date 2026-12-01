@@ -6,7 +6,7 @@ import { BRAND, BRAND_TAGLINE } from "@/lib/letter/brand";
 import { siteUrl } from "@/lib/letter/email";
 import "./globals.css";
 
-// 메인(/)은 갓생스쿱 뉴스레터예요. UX 검증 서비스(/ux, /r/[id])는 ux/layout.tsx에서 제목을 따로 정해요.
+// 메인(/)은 갓생쿠키 뉴스레터예요. UX 검증 서비스(/ux, /r/[id])는 ux/layout.tsx에서 제목을 따로 정해요.
 // 검색엔진·AI 답변 서비스·링크 미리보기가 읽는 기본 정보예요. 글 페이지는 letter/[id]/page.tsx 에서 덮어써요.
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: BRAND, locale: "ko_KR", title: BRAND, description: BRAND_TAGLINE },
   twitter: { card: "summary", title: BRAND, description: BRAND_TAGLINE },
+  // 구글 서치 콘솔·네이버 서치어드바이저 소유 확인 값 (Vercel 환경변수에 넣으면 자동으로 붙어요)
+  verification: {
+    google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NAVER_SITE_VERIFICATION ? { "naver-site-verification": process.env.NAVER_SITE_VERIFICATION } : undefined,
+  },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {

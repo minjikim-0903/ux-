@@ -16,7 +16,7 @@ export function LetterIntro({ title, brand }: { title: string; brand: string }) 
           <div className="env-letter">
             <p className="env-brand">{brand}</p>
             <p className="env-title">{title}</p>
-            <p className="env-time">오늘 아침 9시에 도착한 한 스쿱</p>
+            <p className="env-time">오늘 아침 9시에 도착한 쿠키 한 조각</p>
           </div>
           <div className="env-front" />
           <div className="env-flap" />

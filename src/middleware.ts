@@ -1,9 +1,9 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { ADMIN_COOKIE, adminToken, sameText } from "@/lib/admin-session";
-import { alwaysAllowed, BLOCKED_COUNTRIES, blockedAgent } from "@/lib/access-block";
+import { alwaysAllowed, judge } from "@/lib/access-block";
 import { isBotUserAgent, logBotEvent } from "@/lib/bot-log";
 
-// 0) 중국 접속, AI 학습 봇, 수집 도구는 막아요 (규칙은 lib/access-block.ts).
+// 0) 중국 접속, AI 학습 봇, 중국 봇, 수집 도구는 막고 기록해요. AI 검색 봇은 허용하고 기록해요 (lib/access-block.ts).
 // 1) 그 밖에 봇처럼 보이는 접속은 기록만 해요 (검색 엔진, 링크 미리보기 등).
 // 2) /admin 잠금. 로그인 쿠키가 없으면 /admin/login(비밀번호 입력 화면)으로 보내요.
 //    ADMIN_PASSWORD가 없으면 /admin은 아예 열리지 않아요 (404).
@@ -12,14 +12,15 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
   const { pathname } = req.nextUrl;
   const ua = req.headers.get("user-agent");
 
-  // 0) 차단: 중국에서 온 접속, AI 학습 봇, 자동 수집 도구. 배포된 사이트에서만 막아요 (내 컴퓨터 테스트는 그대로).
+  // 0) 보안: 중국 접속·AI 학습 봇·중국 봇·수집 도구는 막고, AI 검색 봇은 허용하되 기록해요 (규칙: lib/access-block.ts).
+  //    배포된 사이트에서만 동작해요 (내 컴퓨터 테스트는 그대로).
   if (process.env.VERCEL && !alwaysAllowed(pathname)) {
     const country = req.headers.get("x-vercel-ip-country");
-    if (country && BLOCKED_COUNTRIES.has(country)) return new NextResponse("Forbidden", { status: 403 });
-    const why = blockedAgent(ua);
-    if (why) {
-      event.waitUntil(logBotEvent({ kind: "bot_ua", path: pathname, userAgent: ua ?? "(없음)", detail: `차단: ${why}` }));
-      return new NextResponse("Forbidden", { status: 403 });
+    const v = judge(ua, country);
+    if (v.action !== "pass") {
+      event.waitUntil(logBotEvent({ kind: v.kind, path: pathname, userAgent: ua ?? "(없음)", detail: v.detail, country }));
+      if (v.action === "block") return new NextResponse("Forbidden", { status: 403 });
+      return NextResponse.next();
     }
   }
 

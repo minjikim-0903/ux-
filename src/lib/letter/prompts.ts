@@ -1,7 +1,7 @@
 // 프롬프트 한곳 관리 (prompt registry).
 import { BRAND } from "./brand";
 // 어떤 단계가 어떤 지침을 쓰는지는 이 파일만 보면 돼요. 단계 코드(pipeline.ts)는 여기서 꺼내 쓰기만 해요.
-// 브랜드: 갓생스쿱. 이름은 brand.ts 의 BRAND 를 그대로 써요. 주제: 뷰티 · 웰니스 (스킨케어 · 수면 · 몸 움직임 · 먹는 습관 · 마음 돌보기 · 셀프케어).
+// 브랜드: 갓생쿠키. 이름은 brand.ts 의 BRAND 를 그대로 써요. 주제: 뷰티 · 웰니스 (스킨케어 · 수면 · 몸 움직임 · 먹는 습관 · 마음 돌보기 · 셀프케어).
 
 const VOICE = `
 # 목소리 (${BRAND}의 톤: Playful · Positive · Curious · Growth)

@@ -470,7 +470,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs-spacer { flex: 1; }
 .wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 400; font-size: 15px; }
 
-/* 사이트 헤더: 갓생스쿱 로고 · 뉴스레터 | UX검증 */
+/* 사이트 헤더: 갓생쿠키 로고 · 뉴스레터 | UX검증 */
 .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
 .site-header-inner { max-width: 1040px; margin: 0 auto; padding: 0 16px; height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .site-logo { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); text-decoration: none; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; }
@@ -604,3 +604,10 @@ html[data-intro="off"] .letter-intro { display: none; }
 @keyframes letter-zoom { from { transform: translateY(-72%); z-index: 5; } to { transform: translateY(-40%) scale(2.6); opacity: 0; z-index: 5; } }
 @keyframes intro-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 @media (prefers-reduced-motion: reduce) { .letter-intro { display: none; } }
+/* 관리자 → 보안 */
+.sec-days { display: flex; flex-direction: column; gap: 8px; }
+.sec-day { display: grid; grid-template-columns: 56px 1fr 150px; align-items: center; gap: 12px; font-size: 13px; }
+.sec-bar { display: flex; height: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 99px; overflow: hidden; }
+.sec-bar .b { background: var(--hi); }
+.sec-bar .s { background: var(--lo); }
+@media (max-width: 560px) { .sec-day { grid-template-columns: 48px 1fr; } .sec-day .hint { grid-column: 2; } }

@@ -62,7 +62,7 @@ export function SubscribePopup() {
         <button type="button" className="wl-popup-x" onClick={close} aria-label="닫기"><X size={18} /></button>
         <p className="wl-popup-eyebrow">매일 아침 9시</p>
         <h2 id="popup-title">이 글, 도움이 됐나요?</h2>
-        <p className="wl-popup-lede">{BRAND}이 매일 아침 이런 글을 한 스쿱씩 보내드려요. 이메일만 있으면 돼요.</p>
+        <p className="wl-popup-lede">{BRAND}가 매일 아침 이런 글을 한 조각씩 보내드려요. 이메일만 있으면 돼요.</p>
         <SubscribeForm />
       </div>
     </div>

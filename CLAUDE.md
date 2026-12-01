@@ -3,7 +3,7 @@
 작업을 시작하기 전에 아래 문서를 먼저 읽어요.
 
 - [docs/PLAN.md](docs/PLAN.md): 기획안. 서비스 목적, 만든 계기, 데이터·측정 원칙, 로드맵
-- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): 갓생스쿱 디자인 시스템. 글꼴(Pretendard), 글자 크기, 색, 반응형, 아이콘(Lucide), 본문 형식. 화면을 만들거나 고칠 때 기준이에요
+- [docs/DESIGN-SYSTEM.md](docs/DESIGN-SYSTEM.md): 갓생쿠키 디자인 시스템. 글꼴(Pretendard), 글자 크기, 색, 반응형, 아이콘(Lucide), 본문 형식. 화면을 만들거나 고칠 때 기준이에요
 - [docs/UX-CRITERIA.md](docs/UX-CRITERIA.md): UX 검증 기준. 실제 진단 규칙은 `src/lib/rubric.ts`이고, 둘이 다르면 함께 고쳐요
 
 ## 답변 방식
@@ -16,4 +16,4 @@
 
 -  짧고 쉬운 해요체로 쓰고, 전문용어는 원리 이름에만 써요.
 - 새 기능은 **진단 → 실행 → 결과**가 이어지도록 만들어요. 진단만 쌓이면 "AI 의견 모음"일 뿐이에요.
-- 지금 사이트의 중심은 뷰티·웰니스 뉴스레터 **갓생스쿱**이에요 (이름은 `src/lib/letter/brand.ts`). UX 검증은 숨겨둔 상태고 기능은 지우지 않아요 (이유는 docs/PLAN.md 맨 위).
+- 지금 사이트의 중심은 뷰티·웰니스 뉴스레터 **갓생쿠키**예요 (이름은 `src/lib/letter/brand.ts`). UX 검증은 숨겨둔 상태고 기능은 지우지 않아요 (이유는 docs/PLAN.md 맨 위).

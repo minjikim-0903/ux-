@@ -2,7 +2,8 @@
 // middleware(엣지)에서도 쓰려고 supabase 클라이언트 대신 REST를 fetch로 직접 불러요.
 // 기록에 실패해도 원래 요청에는 영향을 주지 않아요.
 
-export type BotKind = "bot_ua" | "rate_limit" | "blocked_url" | "bad_request" | "no_auth" | "admin_login_failed";
+export type BotKind = "bot_ua" | "rate_limit" | "blocked_url" | "bad_request" | "no_auth" | "admin_login_failed"
+  | "ai_search" | "ai_train" | "cn_bot" | "scraper" | "geo_block";
 
 // 브라우저 이름표(user agent)에 이런 말이 있으면 사람이 아닌 프로그램으로 봐요.
 const BOT_UA =
@@ -20,6 +21,7 @@ export async function logBotEvent(e: {
   detail?: string;
   userAgent?: string | null;
   userId?: string | null;
+  country?: string | null;
 }): Promise<void> {
   // 내 컴퓨터(npm run dev)에서 테스트한 건 기록하지 않아요. 배포된 사이트에서만 남겨요.
   if (process.env.NODE_ENV !== "production") return;
@@ -36,6 +38,7 @@ export async function logBotEvent(e: {
         detail: cut(e.detail, 300),
         user_agent: cut(e.userAgent, 300),
         user_id: e.userId ?? null,
+        country: cut(e.country, 2),
       }),
     });
   } catch {

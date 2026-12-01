@@ -69,7 +69,7 @@ export default async function LetterIssue({ params }: Props) {
         <div className="wl-article-meta">
           {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}
           {/* AI가 쓴 글(자동 글, 주제만 넣은 글)에만 밝혀요. 직접 쓴 원문 글에는 붙지 않아요. */}
-          {(post.source === "auto" || post.input_mode === "seed") && <p className="wl-ai-note">AI 스쿱이 작성</p>}
+          {(post.source === "auto" || post.input_mode === "seed") && <p className="wl-ai-note">AI 쿠키가 작성</p>}
         </div>
         <Cover cover={post.cover} large />
         {keyPoints.length > 0 ? (
