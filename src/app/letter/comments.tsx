@@ -49,23 +49,6 @@ export function Comments({ postId }: { postId: string }) {
 
   return (
     <section className="wl-comments" aria-labelledby="comments-title">
-      <h2 id="comments-title">댓글 {items ? items.length : ""}</h2>
-
-      {items === null ? (
-        <p className="hint">댓글을 불러오고 있어요.</p>
-      ) : items.length === 0 ? (
-        <p className="hint">첫 댓글을 남겨주세요.</p>
-      ) : (
-        <ul className="wl-comment-list">
-          {items.map((c) => (
-            <li key={c.id}>
-              <p className="wl-comment-meta"><b>{c.nickname}</b> · {fmt(c.created_at)}</p>
-              <p className="wl-comment-body">{c.body}</p>
-            </li>
-          ))}
-        </ul>
-      )}
-
       <form className="wl-comment-form" onSubmit={submit}>
         <input
           className="wl-comment-nick"
@@ -91,6 +74,24 @@ export function Comments({ postId }: { postId: string }) {
         </div>
         {error && <p className="error" role="alert">{error}</p>}
       </form>
+
+      <h2 id="comments-title">댓글 {items ? items.length : ""}</h2>
+
+      {items === null ? (
+        <p className="hint">댓글을 불러오고 있어요.</p>
+      ) : items.length === 0 ? (
+        <p className="hint">첫 댓글을 남겨주세요.</p>
+      ) : (
+        <ul className="wl-comment-list">
+          {items.map((c) => (
+            <li key={c.id}>
+              <p className="wl-comment-meta"><b>{c.nickname}</b> · {fmt(c.created_at)}</p>
+              <p className="wl-comment-body">{c.body}</p>
+            </li>
+          ))}
+        </ul>
+      )}
+
     </section>
   );
 }

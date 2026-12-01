@@ -18,7 +18,7 @@ function excerpt(body: string | null): string[] {
   return (body ?? "")
     .split(/\n\s*\n/)
     .map((b) => b.trim())
-    .filter((b) => b && !b.startsWith("#") && !b.startsWith("- ") && !b.startsWith("!["))
+    .filter((b) => b && !/^(#|- |!\[|\[카드\]|> |체크\s*:)/.test(b))
     .slice(0, 3)
     .map((b) => b.replace(/\*\*/g, ""));
 }

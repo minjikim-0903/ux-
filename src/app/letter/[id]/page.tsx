@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ListOrdered } from "lucide-react";
 import { notFound } from "next/navigation";
 import { bodyToHtml, cleanSources } from "@/lib/letter/body";
 import { formatIssueDate } from "@/lib/letter/dates";
@@ -61,12 +62,16 @@ export default async function LetterIssue({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Link href="/" className="link-btn back">← 모든 레터</Link>
       <article className="wl-article">
-        <Cover cover={post.cover} large />
-        {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}
         <h1>{post.title}</h1>
+        <div className="wl-article-meta">
+          {post.publish_date && <p className="wl-date">{formatIssueDate(post.publish_date)}</p>}
+          {/* AI가 쓴 글(자동 글, 주제만 넣은 글)에만 밝혀요. 직접 쓴 원문 글에는 붙지 않아요. */}
+          {(post.source === "auto" || post.input_mode === "seed") && <p className="wl-ai-note">AI 스쿱이 작성</p>}
+        </div>
+        <Cover cover={post.cover} large />
         {keyPoints.length > 0 ? (
           <section className="wl-keypoints" aria-labelledby="keypoints-title">
-            <h2 id="keypoints-title">한눈에 요약</h2>
+            <h2 id="keypoints-title"><ListOrdered size={20} aria-hidden="true" />{keyPoints.length}줄 요약</h2>
             <ul>{keyPoints.map((k, i) => <li key={i}>{k}</li>)}</ul>
           </section>
         ) : (

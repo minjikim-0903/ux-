@@ -1,6 +1,14 @@
-// 본문(간단한 마크다운)을 HTML로 바꿔요. 소제목(## ), 목록(- ), **굵게**, 문단, 유튜브 영상만 지원해요.
-// 모든 글자를 먼저 이스케이프하니까 본문에 HTML을 넣어도 그대로 글자로 보여요.
-// 유튜브 주소가 한 줄에 단독으로 있으면 그 자리에 영상이 들어가요. 영상 ID는 11자 정해진 글자만 받아요.
+// 본문(간단한 마크다운)을 HTML로 바꿔요. 모든 글자를 먼저 이스케이프하니까 본문에 HTML을 넣어도 그대로 글자로 보여요.
+// 쓸 수 있는 것 (한 줄 단위):
+//   # 큰 제목                         → 큰 섹션 제목 (h2)
+//   ## 소제목                          → 소제목 (h3)
+//   - 목록 / - [라벨] 내용             → 목록, 라벨이 있으면 색 라벨이 붙어요
+//   [카드] 라벨 | 제목 | #태그 #태그    → 단계 카드 (예: 운동 약 1시간 전 | 부스터)
+//   체크: 내용                         → 강조된 체크 문장
+//   > 내용                             → 흐린 설명 줄 (출처·기준 등)
+//   ![설명](/letter-images/파일.svg)   → 우리 사이트 그림
+//   유튜브 주소 한 줄                   → 영상
+//   **굵게**                           → 굵은 글자
 
 export function escapeHtml(s: string): string {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -15,54 +23,66 @@ export function youtubeId(text: string): string | null {
   return YT.exec(text.trim())?.[1] ?? null;
 }
 
+export type ListItem = { text: string; chip?: string };
 export type Block =
   | { type: "h2"; text: string }
+  | { type: "h3"; text: string }
   | { type: "p"; text: string }
-  | { type: "ul"; items: string[] }
+  | { type: "check"; text: string }
+  | { type: "caption"; text: string }
+  | { type: "ul"; items: ListItem[] }
+  | { type: "card"; label: string; title: string; tags: string[] }
   | { type: "video"; id: string }
   | { type: "img"; src: string; alt: string };
 
-// 본문 그림: 한 줄에 ![설명](/letter-images/파일.svg) 처럼 써요.
-// 안전을 위해 우리 사이트 public/letter-images/ 에 있는 그림만 받아요 (외부 주소는 글자로 보여요).
+// 본문 그림: 안전을 위해 우리 사이트 public/letter-images/ 에 있는 그림만 받아요 (외부 주소는 글자로 보여요).
 const IMG = /^!\[([^\]]{1,200})\]\((\/letter-images\/[a-z0-9][a-z0-9-]*\.(?:svg|png|jpe?g|webp))\)$/i;
+const CARD = /^\[카드\]\s*(.+)$/;
+const CHIP = /^\[([^\]]{1,12})\]\s+(.+)$/;
 
 export function parseBody(body: string): Block[] {
   const blocks: Block[] = [];
   let para: string[] = [];
-  let list: string[] = [];
+  let list: ListItem[] = [];
   const flushPara = () => { if (para.length) blocks.push({ type: "p", text: para.join(" ") }); para = []; };
   const flushList = () => { if (list.length) blocks.push({ type: "ul", items: list }); list = []; };
+  const flush = () => { flushPara(); flushList(); };
 
   for (const raw of body.replace(/\r\n/g, "\n").split("\n")) {
     const line = raw.trim();
-    if (!line) { flushPara(); flushList(); continue; }
+    if (!line) { flush(); continue; }
     const vid = youtubeId(line);
     const img = line.match(IMG);
-    if (img) {
-      flushPara(); flushList();
-      blocks.push({ type: "img", alt: img[1], src: img[2] });
-    } else if (vid) {
-      flushPara(); flushList();
-      blocks.push({ type: "video", id: vid });
-    } else if (line.startsWith("## ") || line.startsWith("# ")) {
-      flushPara(); flushList();
-      blocks.push({ type: "h2", text: line.replace(/^#+\s*/, "") });
-    } else if (/^[-*]\s+/.test(line)) {
-      flushPara();
-      list.push(line.replace(/^[-*]\s+/, ""));
-    } else {
-      flushList();
-      para.push(line);
+    const card = line.match(CARD);
+    if (img) { flush(); blocks.push({ type: "img", alt: img[1], src: img[2] }); }
+    else if (vid) { flush(); blocks.push({ type: "video", id: vid }); }
+    else if (card) {
+      flush();
+      const [label = "", title = "", tags = ""] = card[1].split("|").map((x) => x.trim());
+      blocks.push({ type: "card", label, title, tags: tags.split(/\s+(?=#)/).map((t) => t.trim()).filter(Boolean) });
     }
+    else if (line.startsWith("## ")) { flush(); blocks.push({ type: "h3", text: line.replace(/^##\s*/, "") }); }
+    else if (line.startsWith("# ")) { flush(); blocks.push({ type: "h2", text: line.replace(/^#\s*/, "") }); }
+    else if (line.startsWith("> ")) { flush(); blocks.push({ type: "caption", text: line.slice(2).trim() }); }
+    else if (/^체크\s*:/.test(line)) { flush(); blocks.push({ type: "check", text: line }); }
+    else if (/^[-*]\s+/.test(line)) {
+      flushPara();
+      const item = line.replace(/^[-*]\s+/, "");
+      const chip = item.match(CHIP);
+      list.push(chip ? { chip: chip[1], text: chip[2] } : { text: item });
+    } else { flushList(); para.push(line); }
   }
-  flushPara(); flushList();
+  flush();
   return blocks;
 }
 
-type EmailStyle = { h2?: string; p?: string; ul?: string; li?: string; video?: string };
+type EmailStyle = { h2?: string; h3?: string; p?: string; ul?: string; li?: string; video?: string };
+
+// 목록 라벨 색: 순서대로 돌아가며 써요 (디자인: 운동 전 · 운동 중 · 운동 후).
+const CHIP_COLORS = ["#ffd47c", "#ffad04", "#be8000", "#e07a55", "#6aa84f"];
 
 /**
- * 웹·메일 공용 HTML. style을 넘기면 메일용이에요.
+ * 웹·메일 공용 HTML. style을 넘기면 메일용이에요 (메일은 class를 못 써서 스타일을 직접 붙여요).
  * 메일 앱은 영상을 재생하지 못해서, 메일에서는 썸네일을 누르면 유튜브로 가요.
  */
 export function bodyToHtml(body: string, style?: EmailStyle): string {
@@ -70,7 +90,23 @@ export function bodyToHtml(body: string, style?: EmailStyle): string {
   return parseBody(body)
     .map((b) => {
       if (b.type === "h2") return `<h2${attr(style?.h2)}>${inline(b.text)}</h2>`;
+      if (b.type === "h3") return `<h3${attr(style?.h3 ?? style?.h2)}>${inline(b.text)}</h3>`;
       if (b.type === "p") return `<p${attr(style?.p)}>${inline(b.text)}</p>`;
+      if (b.type === "check") {
+        return style
+          ? `<p style="font-size:15px;line-height:1.75;margin:0 0 14px;color:#7a5200;font-weight:700;">${inline(b.text)}</p>`
+          : `<p class="wl-check">${inline(b.text)}</p>`;
+      }
+      if (b.type === "caption") {
+        return style ? `<p style="font-size:14px;margin:-4px 0 14px;color:#8a7262;">${inline(b.text)}</p>` : `<p class="wl-caption">${inline(b.text)}</p>`;
+      }
+      if (b.type === "card") {
+        const tags = b.tags.map((t) => (style ? `<span style="margin-right:12px;">${escapeHtml(t)}</span>` : `<span>${escapeHtml(t)}</span>`)).join("");
+        if (style) {
+          return `<div style="background:#fde8d7;border-radius:20px;padding:16px 20px;margin:28px 0 14px;color:#3b2a20;"><span style="display:inline-block;background:#fff;border-radius:8px;padding:4px 8px;font-size:14px;font-weight:700;">${escapeHtml(b.label)}</span><p style="margin:10px 0 6px;font-size:18px;font-weight:700;">${escapeHtml(b.title)}</p>${tags ? `<p style="margin:0;font-size:14px;">${tags}</p>` : ""}</div>`;
+        }
+        return `<div class="wl-card-step"><span class="wl-card-label">${escapeHtml(b.label)}</span><p class="wl-card-title">${escapeHtml(b.title)}</p>${tags ? `<p class="wl-card-tags">${tags}</p>` : ""}</div>`;
+      }
       if (b.type === "img") {
         // 메일에서는 사이트 전체 주소가 필요해요.
         const src = style ? `${(process.env.SITE_URL ?? "").replace(/\/$/, "")}${b.src}` : b.src;
@@ -84,7 +120,15 @@ export function bodyToHtml(body: string, style?: EmailStyle): string {
         }
         return `<div class="wl-video"><iframe src="https://www.youtube-nocookie.com/embed/${b.id}" title="유튜브 영상" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>`;
       }
-      return `<ul${attr(style?.ul)}>${b.items.map((i) => `<li${attr(style?.li)}>${inline(i)}</li>`).join("")}</ul>`;
+      const hasChip = b.items.some((i) => i.chip);
+      let n = 0;
+      const items = b.items.map((i) => {
+        const chip = i.chip ? (() => { const c = CHIP_COLORS[n++ % CHIP_COLORS.length]; return style
+          ? `<span style="display:inline-block;background:${c};color:#fff;border-radius:4px;padding:2px 6px;font-size:13px;margin-right:6px;">${escapeHtml(i.chip!)}</span>`
+          : `<span class="wl-chip" style="background:${c}">${escapeHtml(i.chip!)}</span>`; })() : "";
+        return `<li${attr(style?.li)}>${chip}${inline(i.text)}</li>`;
+      }).join("");
+      return `<ul${hasChip && !style ? ' class="wl-chip-list"' : attr(style?.ul)}>${items}</ul>`;
     })
     .join("\n");
 }

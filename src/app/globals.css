@@ -5,7 +5,7 @@
 }
 /* --font-sans/--font-mono는 layout.tsx에서 body에 붙어요. 그래서 여기서 정의해야 해요. */
 body {
-  --body: var(--font-sans), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --body: "Pretendard Variable", Pretendard, var(--font-sans), -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --code: var(--font-mono), ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -399,10 +399,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .wl-cover.lg span { font-size: 64px; }
 
 .wl-article { display: flex; flex-direction: column; gap: 12px; }
-.wl-article h1 { font-size: clamp(24px, 5vw, 32px); }
+.wl-article h1 { font-size: clamp(26px, 5vw, 32px); font-weight: 400; line-height: 1.44; }
 .wl-article-summary { font-size: 16px; color: var(--muted); padding-bottom: 8px; border-bottom: 1px solid var(--line); }
 .wl-body { font-size: 16px; line-height: 1.85; }
-.wl-body h2 { font-size: 20px; margin: 28px 0 8px; }
+.wl-body h2 { font-size: clamp(26px, 5vw, 32px); font-weight: 700; color: #3b2a20; margin: 48px 0 8px; line-height: 1.3; }
+.wl-body h3 { font-size: 20px; font-weight: 700; margin: 32px 0 12px; }
 .wl-body p { margin: 0 0 16px; }
 .wl-body ul { margin: 0 0 16px; padding-left: 22px; }
 .wl-body li { margin-bottom: 6px; }
@@ -467,7 +468,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px
 .admin-tabs a:hover { color: var(--ink); }
 .admin-tabs a.on { color: var(--ink); border-bottom-color: var(--ink); }
 .admin-tabs-spacer { flex: 1; }
-.wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 600; font-size: 15px; }
+.wl-signoff { margin-top: 4px; color: var(--accent-ink); font-weight: 400; font-size: 15px; }
 
 /* 사이트 헤더: 갓생스쿱 로고 · 뉴스레터 | UX검증 */
 .site-header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: saturate(1.4) blur(10px); -webkit-backdrop-filter: saturate(1.4) blur(10px); border-bottom: 1px solid var(--line); }
@@ -535,10 +536,26 @@ input:disabled { cursor: not-allowed; }
 .admin-comment-body { white-space: pre-wrap; min-width: 240px; max-width: 420px; overflow-wrap: anywhere; }
 .admin-tab-badge { margin-left: 6px; padding: 1px 6px; border-radius: 6px; background: var(--line); color: var(--muted); font-size: 11px; font-weight: 700; vertical-align: 1px; }
 /* 글 맨 위 "한눈에 요약" (검색엔진·AI 답변 서비스가 인용하기 좋게) */
-.wl-keypoints { background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); border-radius: 14px; padding: 14px 18px; }
-.wl-keypoints h2 { font-size: 14px; font-weight: 800; color: var(--accent-ink); margin: 0 0 6px; }
-.wl-keypoints ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 1.6; }
+.wl-keypoints { background: #fffbf3; border-top: 2px solid #d9940c; border-bottom: 1px solid #d9940c; padding: 14px 18px; color: #15181e; }
+.wl-keypoints h2 { display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700; color: #7a5200; margin: 0 0 6px; }
+.wl-keypoints ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 16px; line-height: 1.6; }
 /* 본문 그림 */
 .wl-figure { margin: 8px 0 24px; }
 .wl-figure img { display: block; width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); background: #fffaf3; }
 .wl-figure figcaption { margin-top: 8px; font-size: 13px; color: var(--muted); text-align: center; }
+
+/* 글 상세 (Figma 디자인 반영, 2026-12-01) */
+.wl-article-meta { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: -4px; }
+.wl-ai-note { font-size: 12px; color: var(--muted); margin: 0; }
+.wl-body .wl-caption { font-size: 16px; color: #8a7262; margin: -4px 0 0; }
+.wl-body .wl-check { font-weight: 700; color: #7a5200; }
+.wl-card-step { background: #fde8d7; color: #3b2a20; border-radius: 20px; padding: 16px 20px; margin: 40px 0 24px; display: flex; flex-direction: column; gap: 12px; }
+.wl-card-label { align-self: flex-start; background: #ffffff; border-radius: 8px; padding: 4px 8px; font-size: 16px; font-weight: 700; line-height: 1.2; }
+.wl-body .wl-card-title { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.2; }
+.wl-body .wl-card-tags { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 16px; }
+.wl-body .wl-chip-list { list-style: none; padding-left: 0; }
+.wl-body .wl-chip-list li { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.wl-chip { flex: none; color: #ffffff; border-radius: 4px; padding: 4px 6px; font-size: 14px; line-height: 1.4; }
+@media (max-width: 560px) {
+  .wl-body .wl-chip-list li { align-items: flex-start; }
+}

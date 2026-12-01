@@ -20,7 +20,8 @@ export function emailConfigProblem(): string | null {
 }
 
 const S = {
-  h2: "font-size:18px;margin:28px 0 8px;color:#15181e;",
+  h2: "font-size:22px;margin:32px 0 10px;color:#3b2a20;",
+  h3: "font-size:18px;margin:28px 0 8px;color:#15181e;",
   p: "font-size:15px;line-height:1.75;margin:0 0 14px;color:#2b3038;",
   ul: "margin:0 0 14px;padding-left:20px;",
   li: "font-size:15px;line-height:1.75;margin:0 0 6px;color:#2b3038;",

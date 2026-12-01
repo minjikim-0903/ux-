@@ -8,4 +8,4 @@ export const BRAND = "갓생스쿱";
 export const BRAND_MEANING = { formula: "Bake Your Better Self.", line: "나를 돌보는 작은 습관을 반죽해, 매일 조금 더 나은 나를 구워요." };
 export const BRAND_TAGLINE = "매일 아침 9시, 갓 구운 뷰티·웰니스 쿠키 한 조각";
 /** 글 아래와 메일 아래에 붙는 끝인사. */
-export const SIGNOFF = "오늘 구운 쿠키 한 조각, 맛있게 드셨나요? 내일 아침에도 따끈하게 구워올게요. — 갓생스쿱";
+export const SIGNOFF = "매일 아침 건강하게 잘 살기 위한 갓생 한 스쿱 맛있게 드셨나요? 내일 아침에 또 만나요☺";
