@@ -20,7 +20,7 @@ export default function AdminLogin() {
       if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "로그인하지 못했어요.");
       // 관리자가 쓰는 브라우저는 앞으로 조회수에 세지 않아요 (view-tracker.tsx).
       try { localStorage.setItem("skip-view-tracking", "1"); } catch { /* 저장이 막혀 있으면 넘어가요 */ }
-      window.location.href = "/admin";
+      window.location.href = "/admin/letter"; // 로그인하면 첫 탭(뉴스레터)으로
     } catch (err) {
       setError(err instanceof Error ? err.message : "로그인하지 못했어요.");
       setSending(false);
